@@ -9,6 +9,7 @@ import { findTagMetadata } from "@/lib/tag";
 import { cn } from "@/lib/utils";
 import { Routes } from "@/router";
 import { useMemoViewContext } from "../MemoView/MemoViewContext";
+import { useDigestArticleFilter } from "./DigestArticleFilterContext";
 
 interface TagProps extends React.HTMLAttributes<HTMLSpanElement> {
   node?: Element; // AST node from react-markdown
@@ -22,6 +23,7 @@ export const Tag: React.FC<TagProps> = ({ "data-tag": dataTag, children, classNa
   const navigateTo = useNavigateTo();
   const { getFiltersByFactor, removeFilter, addFilter } = useMemoFilterContext();
   const { userTagsSetting } = useAuth();
+  const digestArticleFilter = useDigestArticleFilter();
 
   const tag = dataTag || "";
 
@@ -41,6 +43,11 @@ export const Tag: React.FC<TagProps> = ({ "data-tag": dataTag, children, classNa
 
   const handleTagClick = (e: React.MouseEvent) => {
     e.stopPropagation();
+
+    if (digestArticleFilter) {
+      digestArticleFilter.selectTag(tag);
+      return;
+    }
 
     // If the tag is clicked in a memo detail page, we should navigate to the memo list page.
     if (location.pathname.startsWith("/m")) {

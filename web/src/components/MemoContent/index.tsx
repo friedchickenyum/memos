@@ -1,5 +1,6 @@
 import { memo } from "react";
 import { cn } from "@/lib/utils";
+import { DigestArticleContent, parseDigestArticleContent } from "./DigestArticleContent";
 import { MemoMarkdownRenderer } from "./MemoMarkdownRenderer";
 import { useResolvedMentionUsernames } from "./MentionResolutionContext";
 import type { MemoContentProps } from "./types";
@@ -11,6 +12,7 @@ import type { MemoContentProps } from "./types";
 const MemoContent = (props: MemoContentProps) => {
   const { className, contentClassName, content, attachments, onClick, onDoubleClick } = props;
   const resolvedMentionUsernames = useResolvedMentionUsernames(content);
+  const digestContent = parseDigestArticleContent(content);
 
   return (
     <div className={`w-full flex flex-col justify-start items-start text-foreground ${className || ""}`}>
@@ -34,13 +36,23 @@ const MemoContent = (props: MemoContentProps) => {
         onMouseUp={onClick}
         onDoubleClick={onDoubleClick}
       >
-        <MemoMarkdownRenderer
-          content={content}
-          attachments={attachments}
-          resolvedMentionUsernames={resolvedMentionUsernames}
-          memoName={props.memoName}
-          compact={Boolean(props.compact)}
-        />
+        {digestContent ? (
+          <DigestArticleContent
+            parsed={digestContent}
+            attachments={attachments}
+            resolvedMentionUsernames={resolvedMentionUsernames}
+            memoName={props.memoName}
+            compact={Boolean(props.compact)}
+          />
+        ) : (
+          <MemoMarkdownRenderer
+            content={content}
+            attachments={attachments}
+            resolvedMentionUsernames={resolvedMentionUsernames}
+            memoName={props.memoName}
+            compact={Boolean(props.compact)}
+          />
+        )}
       </div>
     </div>
   );
