@@ -27,7 +27,7 @@ Run from the repository root unless a command starts with `cd`.
 
 ```bash
 # Backend
-go run ./cmd/memos --port 8081    # Start backend dev server
+go run ./cmd/memos --port 5230    # Start local Digest backend
 go test ./...                      # Run all Go tests
 go test -v ./store/...             # Store tests, including DB drivers via TestContainers
 go test -v -race ./server/...      # Server tests with race detector
@@ -39,7 +39,7 @@ golangci-lint run --fix            # Auto-fix lint, including goimports
 
 # Frontend
 cd web && pnpm install             # Install dependencies
-cd web && pnpm dev                 # Dev server on :3001, proxying API to :8081
+cd web && pnpm dev                 # Dev server on :3001, proxying API to :5230
 cd web && pnpm lint                # Type check + Biome lint
 cd web && pnpm test                # Vitest unit tests
 cd web && pnpm build               # Production build

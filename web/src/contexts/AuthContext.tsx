@@ -3,6 +3,7 @@ import { createContext, type ReactNode, useCallback, useContext, useMemo, useSta
 import { clearAccessToken, getAccessToken } from "@/auth-state";
 import { authServiceClient, refreshAccessToken, userServiceClient } from "@/connect";
 import { userKeys } from "@/hooks/useUserQueries";
+import { DIGEST_LOCAL_MODE } from "@/lib/digest-local-mode";
 import type {
   User,
   UserSetting_GeneralSetting,
@@ -93,7 +94,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // This handles PWA isolated storage scenarios (e.g., iOS Safari) where localStorage
     // may be empty but a valid HTTP-only refresh token cookie still exists.
     // getAccessToken() returns a cached token or loads from localStorage if valid.
-    if (!getAccessToken()) {
+    if (!DIGEST_LOCAL_MODE && !getAccessToken()) {
       try {
         await refreshAccessToken();
       } catch {
@@ -103,7 +104,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     // If we still don't have a token after refresh attempt, skip getCurrentUser call
     // to avoid unnecessary network request for unauthenticated users.
-    if (!getAccessToken()) {
+    if (!DIGEST_LOCAL_MODE && !getAccessToken()) {
       setState(UNAUTHENTICATED_STATE);
       return;
     }
@@ -146,6 +147,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [fetchUserSettings, queryClient]);
 
   const logout = useCallback(async () => {
+    if (DIGEST_LOCAL_MODE) {
+      await initialize();
+      return;
+    }
     try {
       await authServiceClient.signOut({});
     } catch (error) {
@@ -155,7 +160,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setState(UNAUTHENTICATED_STATE);
       queryClient.clear();
     }
-  }, [queryClient]);
+  }, [initialize, queryClient]);
 
   const refetchSettings = useCallback(async () => {
     const currentUserName = state.currentUser?.name;

@@ -11,7 +11,6 @@ describe("sidebar route content", () => {
     ["/attachments", "attachments"],
     ["/inbox", "inbox"],
     ["/setting", "settings"],
-    ["/science-assistant", "science"],
     ["/memos/abc", "memo"],
     ["/memos/shares/token", "memo"],
     ["/about", "empty"],

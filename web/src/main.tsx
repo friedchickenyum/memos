@@ -15,6 +15,7 @@ import { InstanceProvider, useInstance } from "@/contexts/InstanceContext";
 import { ViewProvider } from "@/contexts/ViewContext";
 import { useLiveMemoRefresh } from "@/hooks/useLiveMemoRefresh";
 import { useTokenRefreshOnFocus } from "@/hooks/useTokenRefreshOnFocus";
+import { DIGEST_LOCAL_MODE } from "@/lib/digest-local-mode";
 import { queryClient } from "@/lib/query-client";
 import router from "./router";
 import { applyLocaleEarly } from "./utils/i18n";
@@ -44,7 +45,7 @@ function AppInitializer({ children }: { children: React.ReactNode }) {
   // Proactively refresh token on window focus to prevent 401 errors
   // Only enabled when user is authenticated
   // Related: https://github.com/usememos/memos/issues/5589
-  useTokenRefreshOnFocus(refreshAccessToken, !!currentUser);
+  useTokenRefreshOnFocus(refreshAccessToken, !!currentUser && !DIGEST_LOCAL_MODE);
 
   // Live refresh: listen for memo changes via SSE and invalidate caches.
   useLiveMemoRefresh();

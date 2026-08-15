@@ -59,7 +59,6 @@ const PUBLIC_ROUTE_PREFIXES = [
   ROUTES.AUTH, // Authentication pages
   ROUTES.ABOUT, // About page
   ROUTES.EXPLORE, // Explore page
-  ROUTES.SCIENCE_ASSISTANT, // Local Science Assistant does not require a Memos account
   `${ROUTES.SHARED_MEMO}/`, // Shared memo pages (share-link viewer)
   "/u/", // User profile pages (dynamic)
   "/memos/", // Individual memo detail pages (dynamic)
@@ -78,15 +77,15 @@ export function isPublicRoute(path: string): boolean {
  * to the sign-in page for the given path.
  *
  * A private instance (no configured instance URL) hides everything from anonymous
- * visitors except share-link pages and the local Science Assistant, which do not
- * depend on a Memos account. Authenticated visitors and open instances are never gated.
+ * visitors except share-link pages, which stay accessible so public shares keep
+ * working. Authenticated visitors and open instances are never gated.
  */
 export function shouldGatePrivateInstance(params: { isPrivateInstance: boolean; isAuthenticated: boolean; pathname: string }): boolean {
   const { isPrivateInstance, isAuthenticated, pathname } = params;
   if (!isPrivateInstance || isAuthenticated) {
     return false;
   }
-  return pathname !== ROUTES.SCIENCE_ASSISTANT && !pathname.startsWith(`${ROUTES.SHARED_MEMO}/`);
+  return !pathname.startsWith(`${ROUTES.SHARED_MEMO}/`);
 }
 
 /**

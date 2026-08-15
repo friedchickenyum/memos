@@ -133,7 +133,6 @@ describe("App sidebar logo", () => {
       </MemoryRouter>,
     );
 
-    expect(screen.getByRole("link", { name: "Science Assistant" })).toHaveAttribute("href", "/science-assistant");
     expect(screen.getByRole("link", { name: "common.explore" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "common.about" })).toHaveAttribute("href", "/about");
     expect(screen.getByRole("link", { name: "common.sign-in-to-memos" }).closest("footer")).not.toBeNull();
@@ -214,19 +213,6 @@ describe("App sidebar logo", () => {
     expect(await screen.findByRole("menuitem", { name: "common.home" })).toBeInTheDocument();
     expect(screen.getByRole("menuitem", { name: "common.explore" })).toBeInTheDocument();
     expect(screen.getByRole("menuitem", { name: "common.archived" })).toBeInTheDocument();
-  });
-
-  it("opens Science Assistant inside the Digest shell", () => {
-    render(
-      <MemoryRouter initialEntries={["/science-assistant"]}>
-        <AppSidebar />
-      </MemoryRouter>,
-    );
-
-    expect(screen.getByRole("link", { name: "Science Assistant" })).toHaveAttribute("href", "/science-assistant");
-    expect(screen.getByRole("link", { name: "Science Assistant" })).toHaveAttribute("aria-current", "page");
-    expect(screen.getByText("Research dashboard")).toBeInTheDocument();
-    expect(screen.queryByText("Calendar")).not.toBeInTheDocument();
   });
 
   it("uses compact text-only actions for a saved view", async () => {

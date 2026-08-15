@@ -10,6 +10,7 @@ import (
 	"strings"
 	"syscall"
 
+	"github.com/pkg/errors"
 	"github.com/spf13/cobra"
 	"github.com/spf13/viper"
 
@@ -20,6 +21,58 @@ import (
 	"github.com/usememos/memos/store"
 	"github.com/usememos/memos/store/db"
 )
+
+const localDigestUsername = "digest-local"
+
+func ensureLocalDigestUser(ctx context.Context, storeInstance *store.Store, instanceProfile *profile.Profile) error {
+	if !instanceProfile.LocalMode {
+		return nil
+	}
+
+	rowStatus := store.Normal
+	limitOne := 1
+	users, err := storeInstance.ListUsers(ctx, &store.FindUser{RowStatus: &rowStatus, Limit: &limitOne})
+	if err != nil {
+		return err
+	}
+
+	var user *store.User
+	if len(users) > 0 {
+		user = users[0]
+	} else {
+		users, err = storeInstance.ListUsers(ctx, &store.FindUser{Limit: &limitOne})
+		if err != nil {
+			return err
+		}
+		if len(users) > 0 {
+			normal := store.Normal
+			admin := store.RoleAdmin
+			user, err = storeInstance.UpdateUser(ctx, &store.UpdateUser{
+				ID:        users[0].ID,
+				RowStatus: &normal,
+				Role:      &admin,
+			})
+		} else {
+			user, _, err = storeInstance.CreateUserIfNoUsers(ctx, &store.User{
+				Username: localDigestUsername,
+				Nickname: "Local Researcher",
+				Role:     store.RoleAdmin,
+			})
+		}
+		if err != nil {
+			return err
+		}
+		if user == nil {
+			return errors.New("failed to initialize local Digest user")
+		}
+	}
+
+	instanceProfile.LocalUserID = user.ID
+	instanceProfile.LocalUsername = user.Username
+	instanceProfile.LocalUserRole = user.Role.String()
+	instanceProfile.LocalUserRowStatus = user.RowStatus.String()
+	return nil
+}
 
 func initSlogDefault() {
 	level, err := parseSlogLevel(viper.GetString("log-level"))
@@ -43,6 +96,7 @@ var (
 				Driver:      viper.GetString("driver"),
 				DSN:         viper.GetString("dsn"),
 				InstanceURL: viper.GetString("instance-url"),
+				LocalMode:   viper.GetBool("local-mode"),
 			}
 			instanceProfile.Version = version.GetCurrentVersion()
 			instanceProfile.Commit = version.Commit
@@ -70,6 +124,11 @@ var (
 			if err := storeInstance.LoadDeploymentConfiguration(ctx); err != nil {
 				cancel()
 				slog.Error("failed to load deployment configuration", "error", err)
+				return
+			}
+			if err := ensureLocalDigestUser(ctx, storeInstance, instanceProfile); err != nil {
+				cancel()
+				slog.Error("failed to initialize local Digest user", "error", err)
 				return
 			}
 
@@ -120,16 +179,18 @@ func init() {
 
 	viper.SetDefault("demo", false)
 	viper.SetDefault("driver", "sqlite")
-	viper.SetDefault("port", 8081)
+	viper.SetDefault("port", 5230)
+	viper.SetDefault("local-mode", true)
 
 	rootCmd.PersistentFlags().Bool("demo", false, "enable demo mode")
 	rootCmd.PersistentFlags().String("addr", "", "address of server")
-	rootCmd.PersistentFlags().Int("port", 8081, "port of server")
+	rootCmd.PersistentFlags().Int("port", 5230, "port of server")
 	rootCmd.PersistentFlags().String("unix-sock", "", "path to the unix socket, overrides --addr and --port")
 	rootCmd.PersistentFlags().String("data", "", "data directory")
 	rootCmd.PersistentFlags().String("driver", "sqlite", "database driver")
 	rootCmd.PersistentFlags().String("dsn", "", "database source name(aka. DSN)")
 	rootCmd.PersistentFlags().String("instance-url", "", "the url of your memos instance")
+	rootCmd.PersistentFlags().Bool("local-mode", true, "run as a loopback-only single-user Digest service")
 	rootCmd.PersistentFlags().Bool("allow-private-webhooks", false, "allow webhook URLs to resolve to private/reserved IP addresses")
 	rootCmd.PersistentFlags().String("log-level", "info", "log verbosity level (debug, info, warn, error)")
 
@@ -157,6 +218,9 @@ func init() {
 	if err := viper.BindPFlag("instance-url", rootCmd.PersistentFlags().Lookup("instance-url")); err != nil {
 		panic(err)
 	}
+	if err := viper.BindPFlag("local-mode", rootCmd.PersistentFlags().Lookup("local-mode")); err != nil {
+		panic(err)
+	}
 	if err := viper.BindPFlag("allow-private-webhooks", rootCmd.PersistentFlags().Lookup("allow-private-webhooks")); err != nil {
 		panic(err)
 	}
@@ -172,7 +236,11 @@ func init() {
 }
 
 func printGreetings(profile *profile.Profile) {
-	fmt.Printf("Memos %s started successfully!\n", profile.Version)
+	productName := "Memos"
+	if profile.LocalMode {
+		productName = "Digest"
+	}
+	fmt.Printf("%s %s started successfully!\n", productName, profile.Version)
 
 	if profile.Demo {
 		fmt.Fprint(os.Stderr, "Development mode is enabled\n")

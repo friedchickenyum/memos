@@ -40,7 +40,16 @@ func NewAuthorizer(store *store.Store, secret string, profile *profile.Profile) 
 // Authenticate resolves the caller from the Authorization header, returning nil for
 // an anonymous request. It never enforces policy — pair it with CheckAccess.
 func (a *Authorizer) Authenticate(ctx context.Context, authHeader string) *auth.AuthResult {
-	return a.authenticator.Authenticate(ctx, authHeader)
+	result := a.authenticator.Authenticate(ctx, authHeader)
+	if result != nil || !a.profile.LocalMode || a.profile.LocalUserID == 0 {
+		return result
+	}
+	return &auth.AuthResult{Claims: &auth.UserClaims{
+		UserID:   a.profile.LocalUserID,
+		Username: a.profile.LocalUsername,
+		Role:     a.profile.LocalUserRole,
+		Status:   a.profile.LocalUserRowStatus,
+	}}
 }
 
 // CheckAccess enforces method-level access policy for procedure given the

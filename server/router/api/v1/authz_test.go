@@ -55,3 +55,23 @@ func TestAuthorizerCheckAccess(t *testing.T) {
 		})
 	}
 }
+
+func TestAuthorizerUsesLocalDigestIdentityWithoutCredentials(t *testing.T) {
+	p := &profile.Profile{
+		LocalMode:          true,
+		LocalUserID:        7,
+		LocalUsername:      "digest-local",
+		LocalUserRole:      "ADMIN",
+		LocalUserRowStatus: "NORMAL",
+	}
+	authorizer := NewAuthorizer(nil, "", p)
+
+	result := authorizer.Authenticate(context.Background(), "")
+
+	if assert.NotNil(t, result) && assert.NotNil(t, result.Claims) {
+		assert.Equal(t, int32(7), result.Claims.UserID)
+		assert.Equal(t, "digest-local", result.Claims.Username)
+		assert.Equal(t, "ADMIN", result.Claims.Role)
+	}
+	assert.NoError(t, authorizer.CheckAccess(context.Background(), "/memos.api.v1.MemoService/CreateMemo", result))
+}

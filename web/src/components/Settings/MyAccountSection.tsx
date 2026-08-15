@@ -8,6 +8,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import useCurrentUser from "@/hooks/useCurrentUser";
 import { useDialog } from "@/hooks/useDialog";
 import useNavigateTo from "@/hooks/useNavigateTo";
+import { DIGEST_LOCAL_MODE } from "@/lib/digest-local-mode";
 import { handleError } from "@/lib/error";
 import { ROUTES } from "@/router/routes";
 import { useTranslate } from "@/utils/i18n";
@@ -59,51 +60,57 @@ const MyAccountSection = () => {
               <PenLineIcon className="w-4 h-4 mr-1.5" />
               {t("common.edit")}
             </Button>
-            <Button variant="outline" size="sm" onClick={passwordDialog.open}>
-              <KeyRoundIcon className="w-4 h-4 mr-1.5" />
-              {t("setting.account.change-password")}
-            </Button>
+            {!DIGEST_LOCAL_MODE && (
+              <Button variant="outline" size="sm" onClick={passwordDialog.open}>
+                <KeyRoundIcon className="w-4 h-4 mr-1.5" />
+                {t("setting.account.change-password")}
+              </Button>
+            )}
           </div>
         </div>
       </SettingGroup>
 
-      <LinkedIdentitySection />
+      {!DIGEST_LOCAL_MODE && <LinkedIdentitySection />}
 
-      <SettingGroup showSeparator title={t("setting.account.danger-area")} description={t("setting.account.danger-area-description")}>
-        <div className="flex flex-col gap-3 rounded-xl border border-destructive/30 bg-destructive/5 p-4">
-          <div className="flex items-start gap-3">
-            <div className="rounded-full bg-destructive/10 p-2 text-destructive">
-              <AlertTriangleIcon className="h-4 w-4" />
+      {!DIGEST_LOCAL_MODE && (
+        <SettingGroup showSeparator title={t("setting.account.danger-area")} description={t("setting.account.danger-area-description")}>
+          <div className="flex flex-col gap-3 rounded-xl border border-destructive/30 bg-destructive/5 p-4">
+            <div className="flex items-start gap-3">
+              <div className="rounded-full bg-destructive/10 p-2 text-destructive">
+                <AlertTriangleIcon className="h-4 w-4" />
+              </div>
+              <div className="flex-1 space-y-1">
+                <p className="text-sm font-medium text-foreground">{t("setting.account.delete-account")}</p>
+                <p className="text-sm text-muted-foreground">{t("setting.account.delete-account-description")}</p>
+              </div>
             </div>
-            <div className="flex-1 space-y-1">
-              <p className="text-sm font-medium text-foreground">{t("setting.account.delete-account")}</p>
-              <p className="text-sm text-muted-foreground">{t("setting.account.delete-account-description")}</p>
+            <div className="flex justify-end">
+              <Button variant="destructive" size="sm" onClick={() => setDeleteOpen(true)}>
+                {t("setting.account.delete-account")}
+              </Button>
             </div>
           </div>
-          <div className="flex justify-end">
-            <Button variant="destructive" size="sm" onClick={() => setDeleteOpen(true)}>
-              {t("setting.account.delete-account")}
-            </Button>
-          </div>
-        </div>
-      </SettingGroup>
+        </SettingGroup>
+      )}
 
       {/* Update Account Dialog */}
       <UpdateAccountDialog open={accountDialog.isOpen} onOpenChange={accountDialog.setOpen} />
 
       {/* Change Password Dialog */}
-      <ChangeMemberPasswordDialog open={passwordDialog.isOpen} onOpenChange={passwordDialog.setOpen} user={user} />
+      {!DIGEST_LOCAL_MODE && <ChangeMemberPasswordDialog open={passwordDialog.isOpen} onOpenChange={passwordDialog.setOpen} user={user} />}
 
-      <ConfirmDialog
-        open={deleteOpen}
-        onOpenChange={setDeleteOpen}
-        title={user ? t("setting.member.delete-warning", { username: user.username }) : ""}
-        description={t("setting.member.delete-warning-description")}
-        confirmLabel={t("common.delete")}
-        cancelLabel={t("common.cancel")}
-        onConfirm={handleDeleteAccount}
-        confirmVariant="destructive"
-      />
+      {!DIGEST_LOCAL_MODE && (
+        <ConfirmDialog
+          open={deleteOpen}
+          onOpenChange={setDeleteOpen}
+          title={user ? t("setting.member.delete-warning", { username: user.username }) : ""}
+          description={t("setting.member.delete-warning-description")}
+          confirmLabel={t("common.delete")}
+          cancelLabel={t("common.cancel")}
+          onConfirm={handleDeleteAccount}
+          confirmVariant="destructive"
+        />
+      )}
     </SettingSection>
   );
 };

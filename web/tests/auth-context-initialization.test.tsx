@@ -54,7 +54,7 @@ describe("AuthProvider initialization", () => {
     clients.listUserSettings.mockReset();
   });
 
-  it("resets full readiness while post-sign-in settings are pending", async () => {
+  it("loads the local Digest identity without an access token", async () => {
     let resolveSettings!: (value: { settings: [] }) => void;
     clients.getCurrentUser.mockResolvedValue({ user: { name: "users/alice", username: "alice" } });
     clients.listUserSettings.mockImplementation(
@@ -63,14 +63,9 @@ describe("AuthProvider initialization", () => {
 
     render(<Probe />, { wrapper });
 
-    // Settle the initial unauthenticated pass; this reproduces the state from
-    // which PasswordSignInForm and AuthCallback invoke initialize again.
-    fireEvent.click(screen.getByRole("button", { name: "initialize" }));
-    await waitFor(() => expect(screen.getByTestId("initialized")).toHaveTextContent("yes"));
-
-    authState.hasToken = true;
     fireEvent.click(screen.getByRole("button", { name: "initialize" }));
     await waitFor(() => expect(screen.getByTestId("user")).toHaveTextContent("users/alice"));
+    expect(clients.getCurrentUser).toHaveBeenCalledOnce();
     expect(screen.getByTestId("initialized")).toHaveTextContent("no");
     expect(screen.getByTestId("user-settings-initialized")).toHaveTextContent("no");
 

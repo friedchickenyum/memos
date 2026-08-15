@@ -34,6 +34,13 @@ type Profile struct {
 	Commit string
 	// InstanceURL is the url of your memos instance.
 	InstanceURL string
+	// LocalMode runs Digest as a single-user loopback-only desktop service.
+	LocalMode bool
+	// Local user identity is populated at startup when LocalMode is enabled.
+	LocalUserID        int32
+	LocalUsername      string
+	LocalUserRole      string
+	LocalUserRowStatus string
 }
 
 // AllowAnonymous reports whether unauthenticated visitors may access the instance.
@@ -68,6 +75,14 @@ func checkDataDir(dataDir string) (string, error) {
 }
 
 func (p *Profile) Validate() error {
+	if p.LocalMode {
+		if p.Addr == "" {
+			p.Addr = "127.0.0.1"
+		}
+		if p.Addr != "127.0.0.1" && p.Addr != "localhost" && p.Addr != "::1" {
+			return errors.New("local mode must bind to a loopback address")
+		}
+	}
 	// Set default data directory if not specified
 	if p.Data == "" {
 		if runtime.GOOS == "windows" {

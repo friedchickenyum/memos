@@ -15,6 +15,7 @@ import useCurrentUser from "@/hooks/useCurrentUser";
 import { useSSEConnectionStatus } from "@/hooks/useLiveMemoRefresh";
 import useNavigateTo from "@/hooks/useNavigateTo";
 import { useUpdateUserGeneralSetting } from "@/hooks/useUserQueries";
+import { DIGEST_LOCAL_MODE } from "@/lib/digest-local-mode";
 import { cn } from "@/lib/utils";
 import { Routes } from "@/router";
 import { getLocaleWithFallback, loadLocale, useTranslate } from "@/utils/i18n";
@@ -186,10 +187,12 @@ const UserMenu = (props: Props) => {
           <SettingsIcon className="size-4 text-muted-foreground" />
           {t("common.settings")}
         </DropdownMenuItem>
-        <DropdownMenuItem onClick={handleSignOut}>
-          <LogOutIcon className="size-4 text-muted-foreground" />
-          {t("common.sign-out")}
-        </DropdownMenuItem>
+        {!DIGEST_LOCAL_MODE && (
+          <DropdownMenuItem onClick={handleSignOut}>
+            <LogOutIcon className="size-4 text-muted-foreground" />
+            {t("common.sign-out")}
+          </DropdownMenuItem>
+        )}
       </DropdownMenuContent>
     </DropdownMenu>
   );

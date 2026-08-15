@@ -2,7 +2,7 @@ import { matchPath } from "react-router-dom";
 import { isMemoScopeRoute, type MemoScope, resolveMemoScope } from "@/lib/memo-views";
 import { ROUTES } from "@/router/routes";
 
-export type SidebarRouteKind = MemoScope | "profile" | "views" | "attachments" | "inbox" | "settings" | "science" | "memo" | "empty";
+export type SidebarRouteKind = MemoScope | "profile" | "views" | "attachments" | "inbox" | "settings" | "memo" | "empty";
 
 export const getSidebarRouteKind = (path: string): SidebarRouteKind => {
   if (isMemoScopeRoute(path)) return resolveMemoScope(path);
@@ -11,7 +11,6 @@ export const getSidebarRouteKind = (path: string): SidebarRouteKind => {
   if (path === ROUTES.ATTACHMENTS) return "attachments";
   if (path === ROUTES.INBOX) return "inbox";
   if (path === ROUTES.SETTING) return "settings";
-  if (path === ROUTES.SCIENCE_ASSISTANT) return "science";
   if (matchPath("/memos/:uid", path) || matchPath(`${ROUTES.SHARED_MEMO}/:token`, path)) return "memo";
   return "empty";
 };

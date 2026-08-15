@@ -8,6 +8,7 @@ import (
 
 	"github.com/labstack/echo/v5"
 
+	"github.com/usememos/memos/internal/profile"
 	"github.com/usememos/memos/server/auth"
 	"github.com/usememos/memos/store"
 )
@@ -24,19 +25,27 @@ type sseRouteRegistrar interface {
 }
 
 // RegisterSSERoutes registers the SSE endpoint on the given Echo router.
-func RegisterSSERoutes(router sseRouteRegistrar, hub *SSEHub, storeInstance *store.Store, secret string) {
+func RegisterSSERoutes(router sseRouteRegistrar, hub *SSEHub, storeInstance *store.Store, secret string, instanceProfile *profile.Profile) {
 	authenticator := auth.NewAuthenticator(storeInstance, secret)
 	router.GET("/api/v1/sse", func(c *echo.Context) error {
-		return handleSSE(c, hub, authenticator)
+		return handleSSE(c, hub, authenticator, instanceProfile)
 	})
 }
 
 // handleSSE handles the SSE connection for live memo refresh.
 // Authentication is done via Bearer token in the Authorization header.
-func handleSSE(c *echo.Context, hub *SSEHub, authenticator *auth.Authenticator) error {
+func handleSSE(c *echo.Context, hub *SSEHub, authenticator *auth.Authenticator, instanceProfile *profile.Profile) error {
 	// Authenticate the request.
 	authHeader := c.Request().Header.Get("Authorization")
 	result := authenticator.Authenticate(c.Request().Context(), authHeader)
+	if result == nil && instanceProfile.LocalMode && instanceProfile.LocalUserID != 0 {
+		result = &auth.AuthResult{Claims: &auth.UserClaims{
+			UserID:   instanceProfile.LocalUserID,
+			Username: instanceProfile.LocalUsername,
+			Role:     instanceProfile.LocalUserRole,
+			Status:   instanceProfile.LocalUserRowStatus,
+		}}
+	}
 	if result == nil {
 		return c.JSON(http.StatusUnauthorized, map[string]string{"error": "authentication required"})
 	}

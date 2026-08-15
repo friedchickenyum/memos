@@ -8,6 +8,7 @@ web/dist
 build/
 bin/
 memos
+.digest-data/
 
 .DS_Store
 

@@ -52,7 +52,8 @@ const App = () => {
       return;
     }
 
-    document.title = instanceGeneralSetting.customProfile.title;
+    const configuredTitle = instanceGeneralSetting.customProfile.title.trim();
+    document.title = !configuredTitle || configuredTitle === "Memos" ? "Digest" : configuredTitle;
     const link = document.querySelector("link[rel~='icon']") as HTMLLinkElement;
     link.href = instanceGeneralSetting.customProfile.logoUrl || "/logo.webp";
   }, [instanceGeneralSetting.customProfile]);

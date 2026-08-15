@@ -2,6 +2,7 @@ import { timestampDate } from "@bufbuild/protobuf/wkt";
 import { Code, ConnectError, createClient, type Interceptor } from "@connectrpc/connect";
 import { createConnectTransport } from "@connectrpc/connect-web";
 import { getAccessToken, hasStoredToken, isTokenExpired, REQUEST_TOKEN_EXPIRY_BUFFER_MS, setAccessToken } from "./auth-state";
+import { DIGEST_LOCAL_MODE } from "./lib/digest-local-mode";
 import { AIService } from "./types/proto/api/v1/ai_service_pb";
 import { AttachmentService } from "./types/proto/api/v1/attachment_service_pb";
 import { AuthService } from "./types/proto/api/v1/auth_service_pb";
@@ -162,6 +163,10 @@ const authInterceptor: Interceptor = (next) => async (req) => {
     return await next(req);
   } catch (error) {
     if (!shouldHandleUnauthenticatedRetry(error, isRetryAttempt)) {
+      throw error;
+    }
+
+    if (DIGEST_LOCAL_MODE) {
       throw error;
     }
 

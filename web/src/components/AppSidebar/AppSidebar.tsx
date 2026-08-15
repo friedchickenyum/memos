@@ -15,7 +15,6 @@ import {
   type LucideIcon,
   MapIcon,
   MenuIcon,
-  MicroscopeIcon,
   MoreHorizontalIcon,
   PaperclipIcon,
   PlusIcon,
@@ -354,12 +353,6 @@ const SettingsSidebarContent = () => {
   );
 };
 
-const ScienceSidebarContent = () => (
-  <SidebarSection label="Science Assistant">
-    <SidebarRow active icon={MicroscopeIcon} label="Research dashboard" />
-  </SidebarSection>
-);
-
 const MemoDetailSidebarContent = () => {
   const { memoDetail } = useAppSidebar();
   if (!memoDetail) return null;
@@ -385,7 +378,6 @@ const RouteSidebarContent = () => {
   if (kind === "attachments") return <AttachmentsSidebarContent />;
   if (kind === "inbox") return <InboxSidebarContent />;
   if (kind === "settings") return <SettingsSidebarContent />;
-  if (kind === "science") return <ScienceSidebarContent />;
   if (kind === "memo" && memoDetail) return <MemoDetailSidebarContent />;
   // Routes without a specific tenant (about, error pages, unknown paths, memo detail
   // before the page publishes its descriptor) fall back to the default library content.
@@ -444,13 +436,6 @@ const GlobalNavigation = () => {
   const items: GlobalNavItem[] = currentUser
     ? [
         {
-          id: "science-assistant",
-          label: "Science Assistant",
-          path: ROUTES.SCIENCE_ASSISTANT,
-          icon: MicroscopeIcon,
-          active: location.pathname === ROUTES.SCIENCE_ASSISTANT,
-        },
-        {
           id: "attachments",
           label: t("common.attachments"),
           path: ROUTES.ATTACHMENTS,
@@ -467,13 +452,6 @@ const GlobalNavigation = () => {
         },
       ]
     : [
-        {
-          id: "science-assistant",
-          label: "Science Assistant",
-          path: ROUTES.SCIENCE_ASSISTANT,
-          icon: MicroscopeIcon,
-          active: location.pathname === ROUTES.SCIENCE_ASSISTANT,
-        },
         {
           id: "explore",
           label: t("common.explore"),

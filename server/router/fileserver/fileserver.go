@@ -707,6 +707,9 @@ func (s *FileServerService) checkAttachmentPermission(ctx context.Context, c *ec
 // getCurrentUser retrieves the current authenticated user from the request.
 // Authentication priority: Bearer token (Access Token V2 or PAT) > Refresh token cookie.
 func (s *FileServerService) getCurrentUser(ctx context.Context, c *echo.Context) (*store.User, error) {
+	if s.Profile.LocalMode && s.Profile.LocalUserID != 0 {
+		return s.Store.GetUser(ctx, &store.FindUser{ID: &s.Profile.LocalUserID})
+	}
 	authHeader := c.Request().Header.Get(echo.HeaderAuthorization)
 	cookieHeader := c.Request().Header.Get("Cookie")
 	return s.authenticator.AuthenticateToUser(ctx, authHeader, cookieHeader)

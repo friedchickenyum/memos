@@ -63,11 +63,6 @@ describe("router configuration", () => {
     }
   });
 
-  it("keeps Science Assistant available without a Memos account", () => {
-    expect(findByPath(routeConfig, ROUTES.SCIENCE_ASSISTANT)).toBeDefined();
-    expect(hasAncestorOfType(routeConfig, ROUTES.SCIENCE_ASSISTANT, RequireAuthRoute)).toBe(false);
-  });
-
   it("keeps non-feed pages behind their full initialization requirements", () => {
     for (const path of [ROUTES.VIEWS, ROUTES.ATTACHMENTS, ROUTES.INBOX, ROUTES.SETTING]) {
       expect(hasAncestorOfType(routeConfig, path, RequireFullInitializationRoute)).toBe(true);

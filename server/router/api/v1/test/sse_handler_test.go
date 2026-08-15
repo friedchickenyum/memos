@@ -34,7 +34,7 @@ func TestSSEHandler_Authentication(t *testing.T) {
 	require.NoError(t, err)
 
 	e := echo.New()
-	apiv1.RegisterSSERoutes(e, ts.Service.SSEHub, ts.Store, ts.Secret)
+	apiv1.RegisterSSERoutes(e, ts.Service.SSEHub, ts.Store, ts.Secret, ts.Service.Profile)
 
 	t.Run("no token returns 401", func(t *testing.T) {
 		req := httptest.NewRequest(http.MethodGet, "/api/v1/sse", nil)

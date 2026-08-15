@@ -1,6 +1,9 @@
 package profile
 
-import "testing"
+import (
+	"strings"
+	"testing"
+)
 
 func TestAllowAnonymous(t *testing.T) {
 	cases := []struct {
@@ -21,4 +24,24 @@ func TestAllowAnonymous(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestLocalModeUsesLoopbackOnly(t *testing.T) {
+	t.Run("defaults to IPv4 loopback", func(t *testing.T) {
+		p := &Profile{LocalMode: true, Data: t.TempDir(), Driver: "sqlite"}
+		if err := p.Validate(); err != nil {
+			t.Fatalf("Validate() error = %v", err)
+		}
+		if p.Addr != "127.0.0.1" {
+			t.Fatalf("Addr = %q, want 127.0.0.1", p.Addr)
+		}
+	})
+
+	t.Run("rejects network binding", func(t *testing.T) {
+		p := &Profile{LocalMode: true, Addr: "0.0.0.0", Data: t.TempDir(), Driver: "sqlite"}
+		err := p.Validate()
+		if err == nil || !strings.Contains(err.Error(), "loopback") {
+			t.Fatalf("Validate() error = %v, want loopback error", err)
+		}
+	})
 }
