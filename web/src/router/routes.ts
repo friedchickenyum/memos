@@ -12,6 +12,7 @@ export const ROUTES = {
   AUTH_ADMIN: "/auth/admin",
   AUTH_CALLBACK: "/auth/callback",
   SHARED_MEMO: "/memos/shares",
+  SCIENCE_ASSISTANT: "/science-assistant",
 } as const;
 
 export type RouteKey = keyof typeof ROUTES;

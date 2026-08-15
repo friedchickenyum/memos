@@ -11,7 +11,8 @@ interface Props {
 function MemosLogo(props: Props) {
   const { collapsed, compact } = props;
   const { generalSetting: instanceGeneralSetting } = useInstance();
-  const title = instanceGeneralSetting.customProfile?.title || "Memos";
+  const configuredTitle = instanceGeneralSetting.customProfile?.title?.trim();
+  const title = !configuredTitle || configuredTitle === "Memos" ? "Digest" : configuredTitle;
   const avatarUrl = instanceGeneralSetting.customProfile?.logoUrl || "/full-logo.webp";
 
   return (

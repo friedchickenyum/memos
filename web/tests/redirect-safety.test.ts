@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { ROUTES } from "@/router/routes";
 import {
   AUTH_REDIRECT_PARAM,
   buildAuthRoute,
@@ -100,5 +101,12 @@ describe("shouldGatePrivateInstance", () => {
 
   it("keeps share links reachable for anonymous visitors on a private instance", () => {
     expect(shouldGatePrivateInstance({ isPrivateInstance: true, isAuthenticated: false, pathname: "/memos/shares/token123" })).toBe(false);
+  });
+
+  it("keeps the local Science Assistant reachable without a Memos account", () => {
+    expect(isPublicRoute(ROUTES.SCIENCE_ASSISTANT)).toBe(true);
+    expect(
+      shouldGatePrivateInstance({ isPrivateInstance: true, isAuthenticated: false, pathname: ROUTES.SCIENCE_ASSISTANT }),
+    ).toBe(false);
   });
 });

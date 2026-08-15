@@ -28,6 +28,7 @@ const Setting = lazyWithReload(() => import("@/pages/Setting"));
 const MemoViews = lazyWithReload(() => import("@/pages/MemoViews"));
 const SignIn = lazyWithReload(() => import("@/pages/SignIn"));
 const SignUp = lazyWithReload(() => import("@/pages/SignUp"));
+const ScienceAssistant = lazyWithReload(() => import("@/pages/ScienceAssistant"));
 const UserProfile = lazyWithReload(() => import("@/pages/UserProfile"));
 
 // Backward compatibility alias.
@@ -83,6 +84,7 @@ export const routeConfig: RouteObject[] = [
                 element: <RequireInstanceInitializationRoute />,
                 children: [{ path: Routes.ABOUT, element: <About /> }],
               },
+              { path: Routes.SCIENCE_ASSISTANT, element: <ScienceAssistant /> },
               { path: Routes.EXPLORE, element: <Explore /> },
               { path: "u/:username", element: <UserProfile /> },
               {
