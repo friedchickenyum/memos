@@ -12,6 +12,7 @@ import { MarkdownRenderContext, rootMarkdownRenderContext } from "./MarkdownRend
 import { Mention } from "./Mention";
 import { AnchorLink, Blockquote, Heading, HorizontalRule, Image, InlineCode, Link, List, ListItem, Paragraph } from "./markdown";
 import { hasMathSyntax } from "./math";
+import { RelevanceStars } from "./RelevanceStars";
 import { Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow } from "./Table";
 import { Tag } from "./Tag";
 import { TaskListItem } from "./TaskListItem";
@@ -74,6 +75,12 @@ export const MemoMarkdownRendererCore = ({
       return <input {...inputProps} />;
     },
     span: ({ node, ...spanProps }) => {
+      const relevanceScore =
+        node?.properties?.["data-relevance-score"] ?? (node?.properties as Record<string, unknown> | undefined)?.dataRelevanceScore;
+      if (typeof relevanceScore === "string" || typeof relevanceScore === "number") {
+        const parsedScore = Number(relevanceScore);
+        if (Number.isFinite(parsedScore)) return <RelevanceStars score={parsedScore} />;
+      }
       if (node && isMentionElement(node)) {
         const username = getMentionUsername(node, spanProps.children);
         return <Mention {...spanProps} node={node} data-mention={username} resolved={resolvedMentionUsernames.has(username)} />;

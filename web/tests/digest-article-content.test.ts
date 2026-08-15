@@ -37,6 +37,29 @@ Summary two.
     expect(parseDigestArticleContent("A regular #note")).toBeUndefined();
   });
 
+  it("upgrades an earlier digest to the new footer, headings, and star renderer", () => {
+    const parsed = parseDigestArticleContent(`## Daily Research Digest - 2026-08-14
+
+PubMed returned 158 unique candidates. The 10 highest-ranked articles are shown.
+
+<!-- digest-article:start:123 -->
+### A paper
+
+**Research relevance:** ★★★⯪☆ 3.5/5
+
+**Methods**
+<!-- digest-article:end -->
+
+<small><strong>How relevance was determined:</strong> Legacy technical explanation.</small>`);
+
+    expect(parsed?.preamble).not.toContain("PubMed returned");
+    expect(parsed?.articles[0].content).toContain('<span data-relevance-score="7"></span> 3.5/5');
+    expect(parsed?.articles[0].content).toContain("#### Methods");
+    expect(parsed?.footer).toContain("data-digest-selection-note");
+    expect(parsed?.footer).toContain("data-digest-relevance-note");
+    expect(parsed?.footer).not.toContain("Legacy technical explanation");
+  });
+
   it("rejects an incomplete article marker instead of hiding content", () => {
     expect(parseDigestArticleContent("<!-- digest-article:start:123 -->\nIncomplete")).toBeUndefined();
   });

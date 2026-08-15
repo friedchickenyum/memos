@@ -7,6 +7,9 @@ import { MemoMarkdownRenderer } from "./MemoMarkdownRenderer";
 const ARTICLE_START = /<!--\s*digest-article:start:([^\s]+)\s*-->/g;
 const ARTICLE_END = "<!-- digest-article:end -->";
 const TAG_PATTERN = /(?:^|\s)#([\p{L}\p{N}_-]+)/gu;
+const LEGACY_STAR_RATING = /[★⯪☆]+\s+((?:[0-5](?:\.5)?)\/5)/g;
+const SIMPLE_RELEVANCE_EXPLANATION =
+  "<small data-digest-relevance-note><strong>How relevance was determined:</strong> Relevance reflects how closely each article's abstract matches your research interests. Your highest-priority keywords and articles with useful findings or methods receive more weight. Articles below 1.5/5 are excluded. Full text is used to improve summaries when available; otherwise the abstract is used.</small>";
 
 export interface DigestArticle {
   id: string;
@@ -47,12 +50,36 @@ const tagsIn = (content: string): string[] => {
   return Array.from(tags);
 };
 
+const normalizeArticleContent = (content: string): string =>
+  content
+    .replace(LEGACY_STAR_RATING, (_match, rating: string) => {
+      const score = Math.round(Number.parseFloat(rating) * 2);
+      return `<span data-relevance-score="${score}"></span> ${rating}`;
+    })
+    .replace(/^\*\*(Key findings|Methods|Limitations)\*\*$/gm, "#### $1");
+
+const normalizeDigestFooter = (footer: string): string => {
+  if (footer.includes("data-digest-relevance-note")) return footer;
+  return footer.replace(/<small><strong>How relevance was determined:<\/strong>[\s\S]*?<\/small>/, SIMPLE_RELEVANCE_EXPLANATION);
+};
+
 export const parseDigestArticleContent = (content: string): ParsedDigestContent | undefined => {
   ARTICLE_START.lastIndex = 0;
   const first = ARTICLE_START.exec(content);
   if (!first) return undefined;
 
-  const preamble = content.slice(0, first.index).trim();
+  let preamble = content.slice(0, first.index).trim();
+  let selectionSummary = "";
+  preamble = preamble
+    .split("\n")
+    .filter((line) => {
+      if (!line.trim().startsWith("PubMed returned ")) return true;
+      selectionSummary = `<small data-digest-selection-note>${line.trim()}</small>`;
+      return false;
+    })
+    .join("\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
   const articles: DigestArticle[] = [];
   let match: RegExpExecArray | null = first;
   let footerStart = first.index;
@@ -61,7 +88,7 @@ export const parseDigestArticleContent = (content: string): ParsedDigestContent 
     const bodyStart = match.index + match[0].length;
     const bodyEnd = content.indexOf(ARTICLE_END, bodyStart);
     if (bodyEnd < 0) return undefined;
-    const articleContent = content.slice(bodyStart, bodyEnd).trim();
+    const articleContent = normalizeArticleContent(content.slice(bodyStart, bodyEnd).trim());
     articles.push({ id: match[1], content: articleContent, tags: tagsIn(articleContent) });
     footerStart = bodyEnd + ARTICLE_END.length;
     ARTICLE_START.lastIndex = footerStart;
@@ -71,7 +98,7 @@ export const parseDigestArticleContent = (content: string): ParsedDigestContent 
   return {
     preamble,
     articles,
-    footer: content.slice(footerStart).trim(),
+    footer: [selectionSummary, normalizeDigestFooter(content.slice(footerStart).trim())].filter(Boolean).join("\n\n"),
   };
 };
 
@@ -118,14 +145,17 @@ export const DigestArticleContent = ({ parsed, attachments, resolvedMentionUsern
   );
 
   return (
-    <div className="w-full space-y-4">
+    <div
+      className="w-full space-y-5 text-[15px] leading-7 [&_[data-digest-relevance-note]]:mt-2 [&_[data-digest-relevance-note]]:block [&_[data-digest-relevance-note]]:text-xs [&_[data-digest-relevance-note]]:leading-5 [&_[data-digest-relevance-note]]:text-muted-foreground [&_[data-digest-selection-note]]:block [&_[data-digest-selection-note]]:text-right [&_[data-digest-selection-note]]:text-xs [&_[data-digest-selection-note]]:leading-5 [&_[data-digest-selection-note]]:text-muted-foreground"
+      data-digest-content
+    >
       {parsed.preamble && renderer(parsed.preamble)}
       {allTags.length > 0 && (
-        <div className="flex flex-wrap items-center gap-2 rounded-lg border border-border bg-muted/40 p-3" data-digest-article-filters>
-          <span className="mr-1 text-sm font-medium text-muted-foreground">Show articles:</span>
+        <div className="flex flex-wrap items-center gap-2 rounded-xl border border-border bg-muted/35 p-3.5" data-digest-article-filters>
+          <span className="mr-1 text-sm font-semibold text-foreground/80">Filter articles:</span>
           <button
             type="button"
-            className={`rounded-full border px-2.5 py-1 text-xs ${activeTag === "" ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card"}`}
+            className={`rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${activeTag === "" ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card text-foreground hover:border-primary/50 hover:bg-primary/5"}`}
             onClick={(event) => {
               event.stopPropagation();
               setActiveTag("");
@@ -137,7 +167,7 @@ export const DigestArticleContent = ({ parsed, attachments, resolvedMentionUsern
             <button
               type="button"
               key={tag}
-              className={`rounded-full border px-2.5 py-1 text-xs ${activeTag === tag ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card"}`}
+              className={`rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${activeTag === tag ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card text-foreground hover:border-primary/50 hover:bg-primary/5"}`}
               onClick={(event) => {
                 event.stopPropagation();
                 setActiveTag(activeTag === tag ? "" : tag);
@@ -148,7 +178,7 @@ export const DigestArticleContent = ({ parsed, attachments, resolvedMentionUsern
           ))}
         </div>
       )}
-      <div className="space-y-4" data-digest-articles>
+      <div className="space-y-5" data-digest-articles>
         {visibleArticles.map((article) => {
           const marker = markers[article.id] || { flagged: false, color: MARKER_COLORS[0].value };
           return (
@@ -157,11 +187,11 @@ export const DigestArticleContent = ({ parsed, attachments, resolvedMentionUsern
               value={{ activeTag, selectTag: (tag) => setActiveTag(activeTag === tag ? "" : tag) }}
             >
               <article
-                className="relative rounded-xl border border-border bg-card p-4 pl-5 shadow-xs"
+                className="relative rounded-xl border border-border/90 bg-card p-5 pl-6 shadow-sm transition-shadow hover:shadow-md [&_h3]:mb-3 [&_h3]:mt-0 [&_h3]:text-[1.45rem] [&_h3]:font-bold [&_h3]:leading-[1.25] [&_h3]:tracking-[-0.01em] [&_h3]:text-primary [&_h4]:mb-1.5 [&_h4]:mt-5 [&_h4]:text-base [&_h4]:font-bold [&_h4]:text-foreground [&_li]:leading-6 [&_p]:leading-6"
                 style={{ borderLeftColor: marker.flagged ? marker.color : undefined, borderLeftWidth: marker.flagged ? 4 : undefined }}
                 data-digest-article-id={article.id}
               >
-                <div className="mb-2 flex items-center justify-end gap-1.5" data-article-marker-controls>
+                <div className="mb-3 flex items-center justify-end gap-1.5 border-b border-border/60 pb-2" data-article-marker-controls>
                   <button
                     type="button"
                     className="mr-1 inline-flex h-7 items-center gap-1.5 rounded-md px-2 text-xs text-muted-foreground hover:bg-muted"
@@ -203,7 +233,11 @@ export const DigestArticleContent = ({ parsed, attachments, resolvedMentionUsern
           );
         })}
       </div>
-      {parsed.footer && renderer(parsed.footer)}
+      {parsed.footer && (
+        <footer className="border-t border-border pt-4 text-xs leading-5 text-muted-foreground [&_p]:leading-5">
+          {renderer(parsed.footer)}
+        </footer>
+      )}
     </div>
   );
 };
