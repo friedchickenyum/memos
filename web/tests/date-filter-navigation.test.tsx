@@ -36,4 +36,22 @@ describe("useDateFilterNavigation", () => {
       expect(params.get("filter")).toContain("displayTime:2026-08-02");
     });
   });
+
+  it("leaves the all-digests view when a calendar date is selected", async () => {
+    render(
+      <MemoryRouter initialEntries={["/?view=all"]}>
+        <MemoFilterProvider>
+          <Harness />
+        </MemoFilterProvider>
+      </MemoryRouter>,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Select date" }));
+
+    await waitFor(() => {
+      const params = new URLSearchParams(screen.getByTestId("search").textContent ?? "");
+      expect(params.has("view")).toBe(false);
+      expect(params.get("filter")).toContain("displayTime:2026-08-02");
+    });
+  });
 });

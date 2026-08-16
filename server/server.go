@@ -147,7 +147,7 @@ func (s *Server) Shutdown(ctx context.Context) {
 		slog.Error("failed to close database", slog.String("error", err.Error()))
 	}
 
-	slog.Info("memos stopped properly")
+	slog.Info("Digest stopped properly")
 }
 
 func (s *Server) startBackgroundRunners(ctx context.Context) {

@@ -8,6 +8,7 @@ import type { Memo } from "@/types/proto/api/v1/memo_service_pb";
 export interface UseMemoSortingOptions {
   pinnedFirst?: boolean;
   state?: State;
+  forceDescending?: boolean;
 }
 
 export interface UseMemoSortingResult {
@@ -34,14 +35,15 @@ export const hoistMemoToFront = (memos: Memo[], name: string | null): Memo[] => 
 };
 
 export const useMemoSorting = (options: UseMemoSortingOptions = {}): UseMemoSortingResult => {
-  const { pinnedFirst = false, state = State.NORMAL } = options;
+  const { pinnedFirst = false, state = State.NORMAL, forceDescending = false } = options;
   const { orderByTimeAsc, timeBasis } = useView();
+  const sortAscending = forceDescending ? false : orderByTimeAsc;
 
   // Generate orderBy string for API
   const orderBy = useMemo(() => {
-    const timeOrder = orderByTimeAsc ? `${timeBasis} asc` : `${timeBasis} desc`;
+    const timeOrder = sortAscending ? `${timeBasis} asc` : `${timeBasis} desc`;
     return pinnedFirst ? `pinned desc, ${timeOrder}` : timeOrder;
-  }, [pinnedFirst, orderByTimeAsc, timeBasis]);
+  }, [pinnedFirst, sortAscending, timeBasis]);
 
   // Generate listSort function for client-side sorting
   const listSort = useMemo(() => {
@@ -57,10 +59,10 @@ export const useMemoSorting = (options: UseMemoSortingOptions = {}): UseMemoSort
           // Then sort by the selected time field.
           const aTime = getMemoSortTime(a, timeBasis);
           const bTime = getMemoSortTime(b, timeBasis);
-          return orderByTimeAsc ? dayjs(aTime).unix() - dayjs(bTime).unix() : dayjs(bTime).unix() - dayjs(aTime).unix();
+          return sortAscending ? dayjs(aTime).unix() - dayjs(bTime).unix() : dayjs(bTime).unix() - dayjs(aTime).unix();
         });
     };
-  }, [pinnedFirst, state, orderByTimeAsc, timeBasis]);
+  }, [pinnedFirst, state, sortAscending, timeBasis]);
 
   return { listSort, orderBy };
 };

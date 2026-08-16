@@ -8,6 +8,7 @@ import { useAppSidebar } from "@/contexts/AppSidebarContext";
 import { type MemoFilter, replaceFiltersByFactor, stringifyFilters, useMemoFilterContext } from "@/contexts/MemoFilterContext";
 import useCurrentUser from "@/hooks/useCurrentUser";
 import { useMemoViews } from "@/hooks/useUserQueries";
+import { DIGEST_LOCAL_MODE } from "@/lib/digest-local-mode";
 import { BUILTIN_TASKS_VIEW_ID, getMemoViewId, isMemoScopeRoute } from "@/lib/memo-views";
 import { ROUTES } from "@/router/routes";
 import { useTranslate } from "@/utils/i18n";
@@ -41,6 +42,7 @@ const QuickFindDialog = () => {
   const selectedMemoView = viewApplies ? memoViews.find((item) => getMemoViewId(item.name) === memoView) : undefined;
   const scopeLabel =
     viewApplies && memoView === BUILTIN_TASKS_VIEW_ID ? t("common.tasks") : selectedMemoView?.title || getScopeLabel(location.pathname, t);
+  const searchLabel = DIGEST_LOCAL_MODE ? "Search Digest" : `${t("common.search")} ${scopeLabel}`;
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -92,9 +94,7 @@ const QuickFindDialog = () => {
         showCloseButton={false}
       >
         <DialogTitle className="sr-only">{t("common.search")}</DialogTitle>
-        <DialogDescription className="sr-only">
-          {t("common.search")} {scopeLabel}
-        </DialogDescription>
+        <DialogDescription className="sr-only">{searchLabel}</DialogDescription>
         <form onSubmit={handleSubmit} className="flex h-[52px] shrink-0 items-center gap-2.5 px-4">
           <SearchIcon className="size-[17px] shrink-0 text-muted-foreground" strokeWidth={1.8} />
           <Input
@@ -107,8 +107,8 @@ const QuickFindDialog = () => {
               submitQuery();
             }}
             className="h-10 border-0 bg-transparent px-0 !text-[14px] shadow-none focus-visible:ring-0"
-            placeholder={`${t("common.search")} ${scopeLabel}`}
-            aria-label={`${t("common.search")} ${scopeLabel}`}
+            placeholder={searchLabel}
+            aria-label={searchLabel}
           />
           <Button
             type="submit"

@@ -45,6 +45,7 @@ import useCurrentUser from "@/hooks/useCurrentUser";
 import { type MemoStatsContext, useFilteredMemoStats } from "@/hooks/useFilteredMemoStats";
 import useMediaQuery from "@/hooks/useMediaQuery";
 import { useMemoViews, useNotifications, userKeys, useUser } from "@/hooks/useUserQueries";
+import { DIGEST_LOCAL_MODE } from "@/lib/digest-local-mode";
 import { handleError } from "@/lib/error";
 import {
   BUILTIN_TASKS_VIEW_ID,
@@ -84,10 +85,24 @@ const ViewsSection = ({ manageActive = false }: { manageActive?: boolean }) => {
   const location = useLocation();
 
   const handleView = (viewId: string) => {
+    if (DIGEST_LOCAL_MODE && viewId === BUILTIN_TASKS_VIEW_ID) {
+      setMemoView(undefined);
+      navigate(ROUTES.HOME);
+      setMobileOpen(false);
+      return;
+    }
     setMemoView(selectedMemoView === viewId ? undefined : viewId);
     if (!isMemoScopeRoute(location.pathname)) navigate(ROUTES.HOME);
     setMobileOpen(false);
   };
+
+  if (DIGEST_LOCAL_MODE) {
+    return (
+      <SidebarSection label="Library">
+        <SidebarRow active={!selectedMemoView} label="Digests" onClick={() => handleView(BUILTIN_TASKS_VIEW_ID)} />
+      </SidebarSection>
+    );
+  }
 
   const handleCreate = () => {
     navigate(ROUTES.VIEWS, { state: { openCreate: true } });
@@ -231,7 +246,7 @@ const CollectionSidebarContent = ({ context }: { context: MemoStatsContext }) =>
     enabled: authInitialized && instanceInitialized && (md || mobileOpen),
   });
 
-  const showViews = !!currentUser && (context === "home" || context === "archived" || context === "explore");
+  const showViews = !DIGEST_LOCAL_MODE && !!currentUser && (context === "home" || context === "archived" || context === "explore");
 
   // Off the collection routes (the library shown as fallback content), calendar and tag
   // clicks must land somewhere that renders the filtered feed.
@@ -245,7 +260,14 @@ const CollectionSidebarContent = ({ context }: { context: MemoStatsContext }) =>
         <StatisticsView statisticsData={statistics} navigationTarget={filterTarget} onDateSelect={() => setMobileOpen(false)} />
       </SidebarSection>
       {showViews && <ViewsSection />}
-      <TagsSection tagCount={tags} navigationTarget={filterTarget} scope={statsUserName ?? context} onSelect={() => setMobileOpen(false)} />
+      {!DIGEST_LOCAL_MODE && (
+        <TagsSection
+          tagCount={tags}
+          navigationTarget={filterTarget}
+          scope={statsUserName ?? context}
+          onSelect={() => setMobileOpen(false)}
+        />
+      )}
     </div>
   );
 };
@@ -418,11 +440,13 @@ const GlobalNavigation = () => {
     }
   }, [memoScope, resolvedScope, routeOwnsScope, setMemoScope]);
 
-  const scopeItems: Array<{ id: MemoScope; label: string; icon: LucideIcon }> = [
-    { id: "home", label: t("common.home"), icon: HouseIcon },
-    { id: "explore", label: t("common.explore"), icon: EarthIcon },
-    { id: "archived", label: t("common.archived"), icon: ArchiveIcon },
-  ];
+  const scopeItems: Array<{ id: MemoScope; label: string; icon: LucideIcon }> = DIGEST_LOCAL_MODE
+    ? [{ id: "home", label: t("common.home"), icon: HouseIcon }]
+    : [
+        { id: "home", label: t("common.home"), icon: HouseIcon },
+        { id: "explore", label: t("common.explore"), icon: EarthIcon },
+        { id: "archived", label: t("common.archived"), icon: ArchiveIcon },
+      ];
   const activeScopeItem = scopeItems.find((item) => item.id === resolvedScope) ?? scopeItems[0];
   const ActiveScopeIcon = activeScopeItem.icon;
 
@@ -433,34 +457,37 @@ const GlobalNavigation = () => {
     setMobileOpen(false);
   };
 
-  const items: GlobalNavItem[] = currentUser
-    ? [
-        {
-          id: "attachments",
-          label: t("common.attachments"),
-          path: ROUTES.ATTACHMENTS,
-          icon: PaperclipIcon,
-          active: location.pathname === ROUTES.ATTACHMENTS,
-        },
-        {
-          id: "inbox",
-          label: t("common.inbox"),
-          path: ROUTES.INBOX,
-          icon: BellIcon,
-          active: location.pathname === ROUTES.INBOX,
-          count: unreadCount,
-        },
-      ]
-    : [
-        {
-          id: "explore",
-          label: t("common.explore"),
-          path: ROUTES.EXPLORE,
-          icon: EarthIcon,
-          active: routeKind === "explore" || routeKind === "profile" || routeKind === "memo",
-        },
-        { id: "about", label: t("common.about"), path: ROUTES.ABOUT, icon: InfoIcon, active: location.pathname === ROUTES.ABOUT },
-      ];
+  const items: GlobalNavItem[] =
+    currentUser && DIGEST_LOCAL_MODE
+      ? []
+      : currentUser
+        ? [
+            {
+              id: "attachments",
+              label: t("common.attachments"),
+              path: ROUTES.ATTACHMENTS,
+              icon: PaperclipIcon,
+              active: location.pathname === ROUTES.ATTACHMENTS,
+            },
+            {
+              id: "inbox",
+              label: t("common.inbox"),
+              path: ROUTES.INBOX,
+              icon: BellIcon,
+              active: location.pathname === ROUTES.INBOX,
+              count: unreadCount,
+            },
+          ]
+        : [
+            {
+              id: "explore",
+              label: t("common.explore"),
+              path: ROUTES.EXPLORE,
+              icon: EarthIcon,
+              active: routeKind === "explore" || routeKind === "profile" || routeKind === "memo",
+            },
+            { id: "about", label: t("common.about"), path: ROUTES.ABOUT, icon: InfoIcon, active: location.pathname === ROUTES.ABOUT },
+          ];
 
   const scopeTrigger = (
     <DropdownMenuTrigger
@@ -506,7 +533,7 @@ const GlobalNavigation = () => {
       <nav className={cn("flex h-9 items-center gap-1", SIDEBAR_HORIZONTAL_PADDING)} aria-label="Primary">
         {currentUser && (
           <>
-            {scopeRouteActive ? (
+            {scopeRouteActive && !DIGEST_LOCAL_MODE ? (
               <DropdownMenu>
                 {scopeTrigger}
                 {scopeMenuContent}
@@ -587,7 +614,11 @@ const AppSidebar = ({ className }: { className?: string }) => {
           to={currentUser ? ROUTES.HOME : ROUTES.EXPLORE}
           className="min-w-0 flex-1 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
         >
-          <MemosLogo compact />
+          {DIGEST_LOCAL_MODE ? (
+            <span className="text-[15px] font-semibold tracking-[-0.01em] text-foreground">Digest</span>
+          ) : (
+            <MemosLogo compact />
+          )}
         </Link>
         <Button
           variant="ghost"
@@ -602,31 +633,33 @@ const AppSidebar = ({ className }: { className?: string }) => {
           <SearchIcon className="size-4" strokeWidth={1.8} />
         </Button>
       </div>
-      <GlobalNavigation />
+      {!DIGEST_LOCAL_MODE && <GlobalNavigation />}
       <div className="mx-3 mt-2 border-t border-border/70" />
       <div className={cn("min-h-0 flex-1 overflow-y-auto overflow-x-hidden pt-2 pb-3 [scrollbar-width:thin]", SIDEBAR_HORIZONTAL_PADDING)}>
         <RouteSidebarContent />
       </div>
-      <footer className="shrink-0 border-t border-border/70">
-        {currentUser ? (
-          <UserMenu />
-        ) : (
-          <Link
-            to={ROUTES.AUTH}
-            onClick={() => setMobileOpen(false)}
-            className="group flex h-10 w-full min-w-0 items-center justify-between gap-2 px-3 text-[13px] font-medium text-foreground transition-colors hover:bg-sidebar-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/50"
-          >
-            <span className="flex min-w-0 flex-1 items-center gap-2">
-              <UserRoundIcon className="size-5 shrink-0 text-muted-foreground" strokeWidth={1.8} />
-              <span className="truncate">{t("common.sign-in-to-memos")}</span>
-            </span>
-            <ArrowRightIcon
-              className="size-3.5 shrink-0 text-muted-foreground/60 transition-transform group-hover:translate-x-0.5"
-              strokeWidth={1.8}
-            />
-          </Link>
-        )}
-      </footer>
+      {!DIGEST_LOCAL_MODE && (
+        <footer className="shrink-0 border-t border-border/70">
+          {currentUser ? (
+            <UserMenu />
+          ) : (
+            <Link
+              to={ROUTES.AUTH}
+              onClick={() => setMobileOpen(false)}
+              className="group flex h-10 w-full min-w-0 items-center justify-between gap-2 px-3 text-[13px] font-medium text-foreground transition-colors hover:bg-sidebar-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/50"
+            >
+              <span className="flex min-w-0 flex-1 items-center gap-2">
+                <UserRoundIcon className="size-5 shrink-0 text-muted-foreground" strokeWidth={1.8} />
+                <span className="truncate">{t("common.sign-in-to-memos")}</span>
+              </span>
+              <ArrowRightIcon
+                className="size-3.5 shrink-0 text-muted-foreground/60 transition-transform group-hover:translate-x-0.5"
+                strokeWidth={1.8}
+              />
+            </Link>
+          )}
+        </footer>
+      )}
     </aside>
   );
 };
@@ -643,7 +676,11 @@ export const MobileAppHeader = () => {
         to={currentUser ? ROUTES.HOME : ROUTES.EXPLORE}
         className="min-w-0 max-w-[12rem] rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
       >
-        <MemosLogo compact />
+        {DIGEST_LOCAL_MODE ? (
+          <span className="text-[15px] font-semibold tracking-[-0.01em] text-foreground">Digest</span>
+        ) : (
+          <MemosLogo compact />
+        )}
       </Link>
     </header>
   );

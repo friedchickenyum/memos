@@ -2,6 +2,7 @@ import dayjs from "dayjs";
 import isSameOrAfter from "dayjs/plugin/isSameOrAfter";
 import isSameOrBefore from "dayjs/plugin/isSameOrBefore";
 import type { MemoTimeBasis } from "@/contexts/ViewContext";
+import { DIGEST_LOCAL_MODE } from "@/lib/digest-local-mode";
 import { useTranslate } from "@/utils/i18n";
 import { CELL_STYLES, INTENSITY_THRESHOLDS, MIN_COUNT, MONTHS_IN_YEAR } from "./constants";
 import type { CalendarData, CalendarDayCell } from "./types";
@@ -67,7 +68,7 @@ export const getTooltipText = (count: number, date: string, t: TranslateFunction
   const key = timeBasis === "update_time" ? "memo.count-memos-updated-in-date" : "memo.count-memos-in-date";
   return t(key, {
     count,
-    memos: count === 1 ? t("common.memo") : t("common.memos"),
+    memos: DIGEST_LOCAL_MODE ? (count === 1 ? "digest" : "digests") : count === 1 ? t("common.memo") : t("common.memos"),
     date,
   }).toLowerCase();
 };

@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react";
+import dayjs from "dayjs";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it } from "vitest";
 import { MemoFilterProvider, parseFilterQuery, useMemoFilterContext } from "@/contexts/MemoFilterContext";
@@ -25,6 +26,44 @@ describe("MemoFilterProvider", () => {
     expect(parseFilterQuery("contentSearch:https://example.com:8080/path")).toEqual([
       { factor: "contentSearch", value: "https://example.com:8080/path" },
     ]);
+  });
+
+  it("defaults the local Digest view to today", () => {
+    render(
+      <MemoryRouter>
+        <MemoFilterProvider>
+          <Harness />
+        </MemoFilterProvider>
+      </MemoryRouter>,
+    );
+
+    expect(screen.getByTestId("filters")).toHaveTextContent(
+      JSON.stringify([{ factor: "displayTime", value: dayjs().format("YYYY-MM-DD") }]),
+    );
+  });
+
+  it("starts without a date filter when viewing all digests", () => {
+    render(
+      <MemoryRouter initialEntries={["/?view=all"]}>
+        <MemoFilterProvider>
+          <Harness />
+        </MemoFilterProvider>
+      </MemoryRouter>,
+    );
+
+    expect(screen.getByTestId("filters")).toHaveTextContent("[]");
+  });
+
+  it("starts without a date filter when viewing archived digests", () => {
+    render(
+      <MemoryRouter initialEntries={["/archived"]}>
+        <MemoFilterProvider>
+          <Harness />
+        </MemoFilterProvider>
+      </MemoryRouter>,
+    );
+
+    expect(screen.getByTestId("filters")).toHaveTextContent("[]");
   });
 
   it("keeps search filters when selecting a view", () => {

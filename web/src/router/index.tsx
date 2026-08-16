@@ -3,6 +3,7 @@ import App from "@/App";
 import { ChunkLoadErrorFallback } from "@/components/ErrorBoundary";
 import MainLayout from "@/layouts/MainLayout";
 import RootLayout from "@/layouts/RootLayout";
+import { DIGEST_LOCAL_MODE } from "@/lib/digest-local-mode";
 import { lazyWithReload } from "@/utils/lazy";
 import {
   LandingRoute,
@@ -81,17 +82,17 @@ export const routeConfig: RouteObject[] = [
               },
               {
                 element: <RequireInstanceInitializationRoute />,
-                children: [{ path: Routes.ABOUT, element: <About /> }],
+                children: [{ path: Routes.ABOUT, element: DIGEST_LOCAL_MODE ? <Navigate to={Routes.HOME} replace /> : <About /> }],
               },
-              { path: Routes.EXPLORE, element: <Explore /> },
-              { path: "u/:username", element: <UserProfile /> },
+              { path: Routes.EXPLORE, element: DIGEST_LOCAL_MODE ? <Navigate to={Routes.HOME} replace /> : <Explore /> },
+              { path: "u/:username", element: DIGEST_LOCAL_MODE ? <Navigate to={Routes.HOME} replace /> : <UserProfile /> },
               {
                 element: <RequireAuthRoute />,
                 children: [
                   { path: Routes.ARCHIVED, element: <Archived /> },
                   {
                     element: <RequireFullInitializationRoute />,
-                    children: [{ path: Routes.VIEWS, element: <MemoViews /> }],
+                    children: [{ path: Routes.VIEWS, element: DIGEST_LOCAL_MODE ? <Navigate to={Routes.HOME} replace /> : <MemoViews /> }],
                   },
                 ],
               },
@@ -105,9 +106,9 @@ export const routeConfig: RouteObject[] = [
               {
                 element: <RequireFullInitializationRoute />,
                 children: [
-                  { path: Routes.ATTACHMENTS, element: <Attachments /> },
-                  { path: Routes.INBOX, element: <Inboxes /> },
-                  { path: Routes.SETTING, element: <Setting /> },
+                  { path: Routes.ATTACHMENTS, element: DIGEST_LOCAL_MODE ? <Navigate to={Routes.HOME} replace /> : <Attachments /> },
+                  { path: Routes.INBOX, element: DIGEST_LOCAL_MODE ? <Navigate to={Routes.HOME} replace /> : <Inboxes /> },
+                  { path: Routes.SETTING, element: DIGEST_LOCAL_MODE ? <Navigate to={Routes.HOME} replace /> : <Setting /> },
                 ],
               },
             ],

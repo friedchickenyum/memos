@@ -44,8 +44,6 @@ describe("InsertMenu", () => {
       "editor.insert-menu.add-attachment",
       "editor.insert-menu.insert-image",
       "editor.audio-recorder.trigger",
-      "editor.insert-menu.link-memo",
-      "editor.insert-menu.add-location",
       "editor.focus-mode",
       "editor.formatting-toolbar",
     ]);
@@ -75,6 +73,22 @@ describe("InsertMenu", () => {
     for (const input of container.querySelectorAll('input[type="file"]')) {
       expect(input).toBeDisabled();
     }
+  });
+
+  test("does not expose a visibility selector in the private local app", () => {
+    render(
+      <EditorProvider>
+        <EditorToolbar
+          onSave={vi.fn()}
+          onAudioRecorderClick={vi.fn()}
+          isFormattingToolbarVisible={false}
+          onToggleFormattingToolbar={vi.fn()}
+          onInsertImages={vi.fn()}
+        />
+      </EditorProvider>,
+    );
+
+    expect(screen.queryByRole("button", { name: "memo.visibility.private" })).not.toBeInTheDocument();
   });
 
   test("exposes a localized save-blocking reason from a focusable wrapper", () => {

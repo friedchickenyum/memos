@@ -1,5 +1,5 @@
 import { isValidElement } from "react";
-import type { RouteObject } from "react-router-dom";
+import { Navigate, type RouteObject } from "react-router-dom";
 import { describe, expect, it } from "vitest";
 import { routeConfig, ROUTES } from "@/router";
 import {
@@ -84,5 +84,15 @@ describe("router configuration", () => {
 
   it("exposes an accessible /auth/callback route definition", () => {
     expect(findByPath(routeConfig, "callback")).toBeTruthy();
+  });
+
+  it("redirects removed local-only destinations back to Digest", () => {
+    for (const path of [ROUTES.ABOUT, ROUTES.EXPLORE, ROUTES.VIEWS, ROUTES.ATTACHMENTS, ROUTES.INBOX, ROUTES.SETTING]) {
+      expect(elementType(findByPath(routeConfig, path))).toBe(Navigate);
+    }
+  });
+
+  it("keeps archived digests available in the local app", () => {
+    expect(elementType(findByPath(routeConfig, ROUTES.ARCHIVED))).not.toBe(Navigate);
   });
 });

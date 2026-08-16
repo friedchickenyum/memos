@@ -4,6 +4,7 @@ import { useMemoFilters, useMemoSorting } from "@/hooks";
 import useCurrentUser from "@/hooks/useCurrentUser";
 import { State } from "@/types/proto/api/v1/common_pb";
 import { Memo } from "@/types/proto/api/v1/memo_service_pb";
+import { DIGEST_LOCAL_MODE } from "@/lib/digest-local-mode";
 
 const Archived = () => {
   const user = useCurrentUser();
@@ -14,15 +15,17 @@ const Archived = () => {
     includePinned: false,
   });
 
-  // Get sorting logic using unified hook (pinned first, archived state)
   const { listSort, orderBy } = useMemoSorting({
-    pinnedFirst: true,
+    pinnedFirst: !DIGEST_LOCAL_MODE,
     state: State.ARCHIVED,
+    forceDescending: DIGEST_LOCAL_MODE,
   });
 
   return (
     <PagedMemoList
-      renderer={(memo: Memo, { compact }) => <MemoView key={getMemoKey(memo)} memo={memo} showVisibility compact={compact} />}
+      renderer={(memo: Memo, { compact }) => (
+        <MemoView key={getMemoKey(memo)} memo={memo} showVisibility={!DIGEST_LOCAL_MODE} showPinned={!DIGEST_LOCAL_MODE} compact={compact} />
+      )}
       listSort={listSort}
       state={State.ARCHIVED}
       orderBy={orderBy}

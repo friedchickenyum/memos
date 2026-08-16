@@ -146,7 +146,7 @@ export const DigestArticleContent = ({ parsed, attachments, resolvedMentionUsern
 
   return (
     <div
-      className="w-full space-y-5 text-[15px] leading-7 [&_[data-digest-relevance-note]]:mt-2 [&_[data-digest-relevance-note]]:block [&_[data-digest-relevance-note]]:text-xs [&_[data-digest-relevance-note]]:leading-5 [&_[data-digest-relevance-note]]:text-muted-foreground [&_[data-digest-selection-note]]:block [&_[data-digest-selection-note]]:text-right [&_[data-digest-selection-note]]:text-xs [&_[data-digest-selection-note]]:leading-5 [&_[data-digest-selection-note]]:text-muted-foreground"
+      className="w-full space-y-5 text-[15px] leading-7 [&_[data-digest-search-window]]:mt-1 [&_[data-digest-search-window]]:text-base [&_[data-digest-search-window]]:font-medium [&_[data-digest-fallback-note]]:mt-1 [&_[data-digest-fallback-note]]:block [&_[data-digest-fallback-note]]:text-xs [&_[data-digest-fallback-note]]:leading-5 [&_[data-digest-fallback-note]]:text-muted-foreground [&_[data-digest-relevance-note]]:mt-2 [&_[data-digest-relevance-note]]:block [&_[data-digest-relevance-note]]:text-xs [&_[data-digest-relevance-note]]:leading-5 [&_[data-digest-relevance-note]]:text-muted-foreground [&_[data-digest-selection-note]]:block [&_[data-digest-selection-note]]:text-right [&_[data-digest-selection-note]]:text-xs [&_[data-digest-selection-note]]:leading-5 [&_[data-digest-selection-note]]:text-muted-foreground"
       data-digest-content
     >
       {parsed.preamble && renderer(parsed.preamble)}

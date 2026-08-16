@@ -26,6 +26,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { State } from "@/types/proto/api/v1/common_pb";
+import { DIGEST_LOCAL_MODE } from "@/lib/digest-local-mode";
 import { useTranslate } from "@/utils/i18n";
 import { useMemoActionHandlers } from "./hooks";
 import type { MemoActionMenuProps } from "./types";
@@ -129,7 +130,7 @@ const MemoActionMenu = (props: MemoActionMenuProps) => {
             {!isComment && (
               <DropdownMenuItem onClick={handleToggleMemoStatusClick}>
                 {isArchived ? <ArchiveRestoreIcon className="w-4 h-auto" /> : <ArchiveIcon className="w-4 h-auto" />}
-                {isArchived ? t("common.restore") : t("common.archive")}
+                {isArchived ? (DIGEST_LOCAL_MODE ? "Unarchive" : t("common.restore")) : t("common.archive")}
               </DropdownMenuItem>
             )}
 

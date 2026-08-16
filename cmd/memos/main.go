@@ -84,8 +84,8 @@ func initSlogDefault() {
 
 var (
 	rootCmd = &cobra.Command{
-		Use:   "memos",
-		Short: `An open source, lightweight note-taking service. Easily capture and share your great thoughts.`,
+		Use:   "digest",
+		Short: `A private, local research digest.`,
 		Run: func(_ *cobra.Command, _ []string) {
 			instanceProfile := &profile.Profile{
 				Demo:        viper.GetBool("demo"),
@@ -167,7 +167,7 @@ var (
 	}
 	versionCmd = &cobra.Command{
 		Use:   "version",
-		Short: "Print the current Memos version",
+		Short: "Print the current Digest version",
 		Run: func(_ *cobra.Command, _ []string) {
 			fmt.Println(version.GetCurrentVersion())
 		},
@@ -189,7 +189,7 @@ func init() {
 	rootCmd.PersistentFlags().String("data", "", "data directory")
 	rootCmd.PersistentFlags().String("driver", "sqlite", "database driver")
 	rootCmd.PersistentFlags().String("dsn", "", "database source name(aka. DSN)")
-	rootCmd.PersistentFlags().String("instance-url", "", "the url of your memos instance")
+	rootCmd.PersistentFlags().String("instance-url", "", "the URL of your Digest service")
 	rootCmd.PersistentFlags().Bool("local-mode", true, "run as a loopback-only single-user Digest service")
 	rootCmd.PersistentFlags().Bool("allow-private-webhooks", false, "allow webhook URLs to resolve to private/reserved IP addresses")
 	rootCmd.PersistentFlags().String("log-level", "info", "log verbosity level (debug, info, warn, error)")
@@ -236,10 +236,7 @@ func init() {
 }
 
 func printGreetings(profile *profile.Profile) {
-	productName := "Memos"
-	if profile.LocalMode {
-		productName = "Digest"
-	}
+	productName := "Digest"
 	fmt.Printf("%s %s started successfully!\n", productName, profile.Version)
 
 	if profile.Demo {
@@ -257,10 +254,10 @@ func printGreetings(profile *profile.Profile) {
 	if len(profile.UNIXSock) == 0 {
 		if len(profile.Addr) == 0 {
 			fmt.Printf("Server running on port %d\n", profile.Port)
-			fmt.Printf("Access your memos at: http://localhost:%d\n", profile.Port)
+			fmt.Printf("Access Digest at: http://localhost:%d\n", profile.Port)
 		} else {
 			fmt.Printf("Server running on %s:%d\n", profile.Addr, profile.Port)
-			fmt.Printf("Access your memos at: http://%s:%d\n", profile.Addr, profile.Port)
+			fmt.Printf("Access Digest at: http://%s:%d\n", profile.Addr, profile.Port)
 		}
 	} else {
 		fmt.Printf("Server running on unix socket: %s\n", profile.UNIXSock)
@@ -273,10 +270,7 @@ func printGreetings(profile *profile.Profile) {
 	}
 	fmt.Printf("Access mode: %s\n", accessMode)
 
-	fmt.Println()
-	fmt.Printf("Documentation: %s\n", "https://usememos.com")
-	fmt.Printf("Source code: %s\n", "https://github.com/usememos/memos")
-	fmt.Println("\nHappy note-taking!")
+	fmt.Println("\nDigest is ready.")
 }
 
 func main() {

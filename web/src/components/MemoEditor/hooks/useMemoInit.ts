@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { DIGEST_LOCAL_MODE } from "@/lib/digest-local-mode";
 import type { Memo, Visibility } from "@/types/proto/api/v1/memo_service_pb";
 import { cacheService, memoService } from "../services";
 import { useEditorContext } from "../state";
@@ -34,6 +35,9 @@ export const useMemoInit = ({
 
     if (memo) {
       const initialState = memoService.fromMemo(memo);
+      if (DIGEST_LOCAL_MODE && defaultVisibility !== undefined) {
+        initialState.metadata.visibility = defaultVisibility;
+      }
       cacheService.clear(key);
       dispatch(actions.initMemo(initialState));
     } else {

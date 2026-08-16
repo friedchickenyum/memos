@@ -1,6 +1,8 @@
+import dayjs from "dayjs";
 import { uniqBy } from "lodash-es";
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useLocation, useSearchParams } from "react-router-dom";
+import { DIGEST_LOCAL_MODE } from "@/lib/digest-local-mode";
 
 export type FilterFactor =
   | "tagSearch"
@@ -64,12 +66,18 @@ const MemoFilterContext = createContext<MemoFilterContextValue | null>(null);
 
 export function MemoFilterProvider({ children }: { children: ReactNode }) {
   const [searchParams, setSearchParams] = useSearchParams();
+  const location = useLocation();
   const lastSyncedUrlRef = useRef("");
   const lastSyncedStoreRef = useRef("");
 
   // Initialize from URL
   const [filters, setFiltersState] = useState<MemoFilter[]>(() => {
-    return parseFilterQuery(searchParams.get("filter"));
+    const filterQuery = searchParams.get("filter");
+    const initialFilters = parseFilterQuery(filterQuery);
+    if (DIGEST_LOCAL_MODE && !filterQuery && searchParams.get("view") !== "all" && location.pathname !== "/archived") {
+      return [{ factor: "displayTime", value: dayjs().format("YYYY-MM-DD") }];
+    }
+    return initialFilters;
   });
   const [memoView, setMemoViewState] = useState<string | undefined>(undefined);
 
@@ -94,6 +102,9 @@ export function MemoFilterProvider({ children }: { children: ReactNode }) {
         newParams.set("filter", storeString);
       } else {
         newParams.delete("filter");
+      }
+      if (newParams.get("view") === "all" && filters.some((filter) => filter.factor === "displayTime")) {
+        newParams.delete("view");
       }
       setSearchParams(newParams, { replace: true });
       lastSyncedUrlRef.current = filters.length > 0 ? storeString : "";

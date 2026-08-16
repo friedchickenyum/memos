@@ -1,6 +1,7 @@
 import { FallbackLngObjList } from "i18next";
 import { useTranslation } from "react-i18next";
 import i18n, { locales, TLocale } from "@/i18n";
+import { DIGEST_LOCAL_MODE } from "@/lib/digest-local-mode";
 import enTranslation from "@/locales/en.json";
 
 const LOCALE_STORAGE_KEY = "memos-locale";
@@ -63,7 +64,13 @@ type TypedT = (key: Translations, params?: Record<string, unknown>) => string;
 
 export const useTranslate = (): TypedT => {
   const { t } = useTranslation<Translations>();
-  return t;
+  if (!DIGEST_LOCAL_MODE) return t;
+  return (key, params) =>
+    t(key, params)
+      .replace(/\bMemos\b/g, "Digest")
+      .replace(/\bmemos\b/g, "digests")
+      .replace(/\bMemo\b/g, "Digest")
+      .replace(/\bmemo\b/g, "digest");
 };
 
 export const isValidLocale = (locale: string | undefined | null): boolean => {

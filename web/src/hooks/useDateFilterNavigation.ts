@@ -13,6 +13,9 @@ export const useDateFilterNavigation = (targetPath?: string) => {
       const filterQuery = stringifyFilters(nextFilters);
       const basePath = targetPath ?? location.pathname;
       const nextSearchParams = targetPath ? new URLSearchParams() : new URLSearchParams(location.search);
+      if (nextSearchParams.get("view") === "all") {
+        nextSearchParams.delete("view");
+      }
       nextSearchParams.set("filter", filterQuery);
       setFilters(nextFilters);
       navigate({ pathname: basePath, search: nextSearchParams.toString() });

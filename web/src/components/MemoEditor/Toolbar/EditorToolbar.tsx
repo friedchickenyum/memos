@@ -1,6 +1,7 @@
 import type { FC } from "react";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { DIGEST_LOCAL_MODE } from "@/lib/digest-local-mode";
 import type { Location, Visibility } from "@/types/proto/api/v1/memo_service_pb";
 import { useTranslate } from "@/utils/i18n";
 import { validationService } from "../services";
@@ -63,7 +64,7 @@ export const EditorToolbar: FC<EditorToolbarProps> = ({
           onToggleFormattingToolbar={onToggleFormattingToolbar}
           onInsertImages={onInsertImages}
         />
-        <VisibilitySelector value={visibility} onChange={handleVisibilityChange} />
+        {!DIGEST_LOCAL_MODE && <VisibilitySelector value={visibility} onChange={handleVisibilityChange} />}
       </div>
 
       <div className="flex flex-row justify-end items-center gap-2">
