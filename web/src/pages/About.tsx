@@ -2,14 +2,16 @@ import { ExternalLinkIcon, ScissorsIcon } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { useInstance } from "@/contexts/InstanceContext";
 import { WEB_CLIPPER_URL } from "@/lib/constants";
+import { DIGEST_LOCAL_MODE } from "@/lib/digest-local-mode";
 import { useTranslate } from "@/utils/i18n";
 
 const GITHUB_COMMIT_URL_PREFIX = "https://github.com/usememos/memos/commit/";
 const GITHUB_RELEASE_URL_PREFIX = "https://github.com/usememos/memos/releases/tag/v";
 
-const DEFAULT_TITLE = "Memos";
-const DEFAULT_TAGLINE = "Capture first. Keep it yours.";
-const DEFAULT_LOGO = "/logo.webp";
+const DEFAULT_TITLE = "Ternwise";
+const DEFAULT_TAGLINE = "Research discovery, distilled.";
+const DEFAULT_LOGO = "/ternwise-logo.png";
+const TERNWISE_VERSION = "2.0.0-beta.1";
 
 const isCommitSha = (commit: string) => /^[0-9a-f]{7,40}$/i.test(commit);
 const isSemver = (version: string) => /^\d+\.\d+\.\d+/.test(version);
@@ -35,20 +37,21 @@ const About = () => {
   const { profile, generalSetting } = useInstance();
 
   const customProfile = generalSetting.customProfile;
-  const instanceTitle = customProfile?.title || DEFAULT_TITLE;
-  const instanceTagline = customProfile?.description || DEFAULT_TAGLINE;
-  const instanceLogo = customProfile?.logoUrl || DEFAULT_LOGO;
+  const instanceTitle = DIGEST_LOCAL_MODE ? DEFAULT_TITLE : customProfile?.title || DEFAULT_TITLE;
+  const instanceTagline = DIGEST_LOCAL_MODE ? DEFAULT_TAGLINE : customProfile?.description || DEFAULT_TAGLINE;
+  const instanceLogo = DIGEST_LOCAL_MODE ? DEFAULT_LOGO : customProfile?.logoUrl || DEFAULT_LOGO;
   const isCustomBranded = instanceTitle !== DEFAULT_TITLE;
 
-  const hasSemver = isSemver(profile.version);
-  const releaseUrl = hasSemver ? `${GITHUB_RELEASE_URL_PREFIX}${profile.version}` : "";
-  const versionLabel = hasSemver ? `v${profile.version}` : profile.version;
-  const hasCommitSha = isCommitSha(profile.commit);
+  const displayedVersion = DIGEST_LOCAL_MODE ? TERNWISE_VERSION : profile.version;
+  const hasSemver = !DIGEST_LOCAL_MODE && isSemver(displayedVersion);
+  const releaseUrl = hasSemver ? `${GITHUB_RELEASE_URL_PREFIX}${displayedVersion}` : "";
+  const versionLabel = hasSemver ? `v${displayedVersion}` : displayedVersion;
+  const hasCommitSha = !DIGEST_LOCAL_MODE && isCommitSha(profile.commit);
   const commitUrl = hasCommitSha ? `${GITHUB_COMMIT_URL_PREFIX}${profile.commit}` : "";
   const shortCommit = hasCommitSha ? profile.commit.slice(0, 7) : "";
 
   const buildRows: { label: string; value: React.ReactNode }[] = [];
-  if (profile.version) {
+  if (displayedVersion) {
     buildRows.push({ label: t("common.version"), value: <Chip href={releaseUrl || undefined}>{versionLabel}</Chip> });
   }
   if (shortCommit) {
@@ -98,29 +101,31 @@ const About = () => {
           </dl>
         </section>
 
-        <section className="mt-9">
-          <SectionLabel>{t("about.project")}</SectionLabel>
-          <nav aria-label={t("about.project-links")} className="mt-2.5 border-t border-border">
-            {projectLinks.map((link) => (
-              <a
-                key={link.href}
-                className="group flex items-center justify-between gap-4 border-b border-border/60 py-2.5"
-                href={link.href}
-                target="_blank"
-                rel="noreferrer"
-              >
-                <span className="flex min-w-0 items-center gap-2">
-                  {link.icon && <link.icon className="size-3.5 shrink-0 text-muted-foreground" />}
-                  <span className="truncate text-[13px] font-medium text-foreground group-hover:underline group-hover:underline-offset-2">
-                    {link.label}
+        {!DIGEST_LOCAL_MODE && (
+          <section className="mt-9">
+            <SectionLabel>{t("about.project")}</SectionLabel>
+            <nav aria-label={t("about.project-links")} className="mt-2.5 border-t border-border">
+              {projectLinks.map((link) => (
+                <a
+                  key={link.href}
+                  className="group flex items-center justify-between gap-4 border-b border-border/60 py-2.5"
+                  href={link.href}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  <span className="flex min-w-0 items-center gap-2">
+                    {link.icon && <link.icon className="size-3.5 shrink-0 text-muted-foreground" />}
+                    <span className="truncate text-[13px] font-medium text-foreground group-hover:underline group-hover:underline-offset-2">
+                      {link.label}
+                    </span>
+                    <span className="hidden truncate text-xs text-muted-foreground sm:inline">{link.note}</span>
                   </span>
-                  <span className="hidden truncate text-xs text-muted-foreground sm:inline">{link.note}</span>
-                </span>
-                <ExternalLinkIcon className="size-3 shrink-0 text-muted-foreground group-hover:text-foreground" />
-              </a>
-            ))}
-          </nav>
-        </section>
+                  <ExternalLinkIcon className="size-3 shrink-0 text-muted-foreground group-hover:text-foreground" />
+                </a>
+              ))}
+            </nav>
+          </section>
+        )}
       </div>
     </section>
   );

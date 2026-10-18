@@ -54,9 +54,9 @@ const App = () => {
     }
 
     const configuredTitle = instanceGeneralSetting.customProfile.title.trim();
-    document.title = !configuredTitle || configuredTitle === "Memos" ? "Digest" : configuredTitle;
+    document.title = DIGEST_LOCAL_MODE ? "Ternwise" : !configuredTitle || configuredTitle === "Memos" ? "Ternwise" : configuredTitle;
     const link = document.querySelector("link[rel~='icon']") as HTMLLinkElement;
-    link.href = DIGEST_LOCAL_MODE ? "/digest-icon.svg" : instanceGeneralSetting.customProfile.logoUrl || "/logo.webp";
+    link.href = DIGEST_LOCAL_MODE ? "/ternwise-logo.png" : instanceGeneralSetting.customProfile.logoUrl || "/ternwise-logo.png";
   }, [instanceGeneralSetting.customProfile]);
 
   return (

@@ -67,7 +67,7 @@ export const useTranslate = (): TypedT => {
   if (!DIGEST_LOCAL_MODE) return t;
   return (key, params) =>
     t(key, params)
-      .replace(/\bMemos\b/g, "Digest")
+      .replace(/\bMemos\b/g, "Ternwise")
       .replace(/\bmemos\b/g, "digests")
       .replace(/\bMemo\b/g, "Digest")
       .replace(/\bmemo\b/g, "digest");

@@ -614,11 +614,7 @@ const AppSidebar = ({ className }: { className?: string }) => {
           to={currentUser ? ROUTES.HOME : ROUTES.EXPLORE}
           className="min-w-0 flex-1 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
         >
-          {DIGEST_LOCAL_MODE ? (
-            <span className="text-[15px] font-semibold tracking-[-0.01em] text-foreground">Digest</span>
-          ) : (
-            <MemosLogo compact />
-          )}
+          <MemosLogo compact />
         </Link>
         <Button
           variant="ghost"
@@ -676,11 +672,7 @@ export const MobileAppHeader = () => {
         to={currentUser ? ROUTES.HOME : ROUTES.EXPLORE}
         className="min-w-0 max-w-[12rem] rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
       >
-        {DIGEST_LOCAL_MODE ? (
-          <span className="text-[15px] font-semibold tracking-[-0.01em] text-foreground">Digest</span>
-        ) : (
-          <MemosLogo compact />
-        )}
+        <MemosLogo compact />
       </Link>
     </header>
   );

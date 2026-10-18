@@ -1,4 +1,5 @@
 import { useInstance } from "@/contexts/InstanceContext";
+import { DIGEST_LOCAL_MODE } from "@/lib/digest-local-mode";
 import { cn } from "@/lib/utils";
 import UserAvatar from "./UserAvatar";
 
@@ -12,8 +13,8 @@ function MemosLogo(props: Props) {
   const { collapsed, compact } = props;
   const { generalSetting: instanceGeneralSetting } = useInstance();
   const configuredTitle = instanceGeneralSetting.customProfile?.title?.trim();
-  const title = !configuredTitle || configuredTitle === "Memos" ? "Digest" : configuredTitle;
-  const avatarUrl = instanceGeneralSetting.customProfile?.logoUrl || "/full-logo.webp";
+  const title = DIGEST_LOCAL_MODE ? "Ternwise" : !configuredTitle || configuredTitle === "Memos" ? "Ternwise" : configuredTitle;
+  const avatarUrl = DIGEST_LOCAL_MODE ? "/ternwise-logo.png" : instanceGeneralSetting.customProfile?.logoUrl || "/ternwise-logo.png";
 
   return (
     <div className={cn("relative w-full h-auto shrink-0", props.className)}>

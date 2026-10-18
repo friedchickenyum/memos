@@ -146,11 +146,11 @@ describe("<PagedMemoList>", () => {
     expect(screen.getByTestId("leading-content")).toBeInTheDocument();
   });
 
-  it("uses the tile sprite Placeholder for the empty state", () => {
+  it("uses the Ternwise Placeholder for the empty state", () => {
     renderList();
 
     expect(screen.getByText("No data found.")).toBeInTheDocument();
-    expect(screen.getByTestId("placeholder-sprite")).toBeInTheDocument();
+    expect(screen.getByTestId("placeholder-brand-mark")).toBeInTheDocument();
   });
 
   it("shows the empty state below route-owned leading content", () => {
@@ -158,7 +158,7 @@ describe("<PagedMemoList>", () => {
 
     expect(screen.getByTestId("leading-content")).toBeInTheDocument();
     expect(screen.getByText("No data found.")).toBeInTheDocument();
-    expect(screen.getByTestId("placeholder-sprite")).toBeInTheDocument();
+    expect(screen.getByTestId("placeholder-brand-mark")).toBeInTheDocument();
   });
 
   it("places leading content and the empty state in the first grid column", () => {

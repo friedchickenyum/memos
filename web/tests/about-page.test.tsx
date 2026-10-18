@@ -20,10 +20,10 @@ vi.mock("@/contexts/InstanceContext", () => ({
 vi.mock("@/utils/i18n", () => ({
   useTranslate: () => (key: string) =>
     (
-      {
+      ({
         "common.version": "Version",
         "about.powered-by": "Powered by Memos",
-      } as Record<string, string>
+      }) as Record<string, string>
     )[key] ?? key,
 }));
 
@@ -45,27 +45,25 @@ describe("<About>", () => {
     document.documentElement.removeAttribute("data-theme");
   });
 
-  it("renders the identity hero with linked version, commit, and license chips", () => {
+  it("renders the Ternwise identity with its beta version and license", () => {
     renderAbout();
 
-    expect(screen.getByRole("heading", { name: "Memos" })).toBeInTheDocument();
-    expect(screen.getByText(/Capture first/i)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "v0.25.0" })).toHaveAttribute("href", "https://github.com/usememos/memos/releases/tag/v0.25.0");
-    expect(screen.getByRole("link", { name: "0123456" })).toHaveAttribute(
-      "href",
-      "https://github.com/usememos/memos/commit/0123456789abcdef0123456789abcdef01234567",
-    );
+    expect(screen.getByRole("heading", { name: "Ternwise" })).toBeInTheDocument();
+    expect(screen.getByText(/Research discovery, distilled/i)).toBeInTheDocument();
+    expect(screen.getByText("2.0.0-beta.1")).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "2.0.0-beta.1" })).not.toBeInTheDocument();
+    expect(screen.queryByText("0123456")).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: "MIT" })).toHaveAttribute("href", "https://github.com/usememos/memos/blob/main/LICENSE");
   });
 
-  it("links to the project homepage, docs, API docs, GitHub, and Web Clipper", () => {
+  it("does not expose upstream project links in local Ternwise mode", () => {
     renderAbout();
 
-    expect(screen.getByRole("link", { name: /about\.official-website/ })).toHaveAttribute("href", "https://usememos.com/");
-    expect(screen.getByRole("link", { name: /about\.documents/ })).toHaveAttribute("href", "https://usememos.com/docs");
-    expect(screen.getByRole("link", { name: /about\.api-docs/ })).toHaveAttribute("href", "https://usememos.com/docs/api");
-    expect(screen.getByRole("link", { name: /about\.web-clipper/ })).toHaveAttribute("href", "https://github.com/usememos/web-clipper");
-    expect(screen.getByRole("link", { name: /about\.github-repository/ })).toHaveAttribute("href", "https://github.com/usememos/memos");
+    expect(screen.queryByRole("link", { name: /about\.official-website/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /about\.documents/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /about\.api-docs/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /about\.web-clipper/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /about\.github-repository/ })).not.toBeInTheDocument();
   });
 
   it("does not surface the instance URL, administrator, or birds", () => {
@@ -78,14 +76,14 @@ describe("<About>", () => {
     expect(screen.queryByTestId("about-bird-sprite")).not.toBeInTheDocument();
   });
 
-  it("shows a plain version chip and no commit chip on dev builds", () => {
+  it("keeps the Ternwise beta version when the upstream build is dev", () => {
     mockInstance.profile.version = "dev";
     mockInstance.profile.commit = "unknown";
 
     renderAbout();
 
-    expect(screen.getByText("dev")).toBeInTheDocument();
-    expect(screen.queryByText("vdev")).not.toBeInTheDocument();
+    expect(screen.getByText("2.0.0-beta.1")).toBeInTheDocument();
+    expect(screen.queryByText("dev")).not.toBeInTheDocument();
     expect(screen.queryByText(/unknown/)).not.toBeInTheDocument();
   });
 
@@ -97,16 +95,17 @@ describe("<About>", () => {
     expect(screen.getByText("about.demo")).toBeInTheDocument();
   });
 
-  it("uses custom branding for the identity hero and credits Memos", () => {
+  it("keeps Ternwise branding when an old custom profile is present", () => {
     mockInstance.generalSetting = {
       customProfile: { title: "Team Notes", description: "Our shared scratchpad.", logoUrl: "/custom-logo.png" },
     };
 
     renderAbout();
 
-    expect(screen.getByRole("heading", { name: "Team Notes" })).toBeInTheDocument();
-    expect(screen.getByText("Our shared scratchpad.")).toBeInTheDocument();
-    expect(screen.getByText("Powered by Memos")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Ternwise" })).toBeInTheDocument();
+    expect(screen.getByText("Research discovery, distilled.")).toBeInTheDocument();
+    expect(screen.queryByText("Team Notes")).not.toBeInTheDocument();
+    expect(screen.queryByText("Powered by Memos")).not.toBeInTheDocument();
   });
 
   it("renders as a page without nested mobile padding", () => {

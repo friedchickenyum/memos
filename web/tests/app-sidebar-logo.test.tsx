@@ -1,11 +1,16 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render as testingLibraryRender, screen } from "@testing-library/react";
+import { screen, render as testingLibraryRender } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
 import AppSidebar, { MobileAppHeader } from "@/components/AppSidebar";
 
 vi.mock("@/components/MemosLogo", () => ({
-  default: () => <span>Memos logo</span>,
+  default: () => (
+    <span>
+      <img src="/ternwise-logo.png" alt="" />
+      Ternwise
+    </span>
+  ),
 }));
 
 vi.mock("@/components/UserMenu", () => ({
@@ -82,16 +87,17 @@ const render = (ui: Parameters<typeof testingLibraryRender>[0]) =>
     <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>{ui}</QueryClientProvider>,
   );
 
-describe("local Digest sidebar", () => {
-  it("uses Digest branding without the former logo", () => {
+describe("local Ternwise sidebar", () => {
+  it("uses Ternwise branding with the new logo", () => {
     render(
       <MemoryRouter initialEntries={["/"]}>
         <AppSidebar />
       </MemoryRouter>,
     );
 
-    expect(screen.getByRole("link", { name: "Digest" })).toHaveAttribute("href", "/");
-    expect(screen.queryByText("Memos logo")).not.toBeInTheDocument();
+    const brandLink = screen.getByRole("link", { name: "Ternwise" });
+    expect(brandLink).toHaveAttribute("href", "/");
+    expect(brandLink.querySelector("img")).toHaveAttribute("src", "/ternwise-logo.png");
   });
 
   it("keeps the calendar and removes the unused navigation sections and account footer", () => {
@@ -121,7 +127,7 @@ describe("local Digest sidebar", () => {
     expect(screen.getByRole("button", { name: "common.search" })).toBeInTheDocument();
   });
 
-  it("uses the same text-only Digest brand on mobile", () => {
+  it("uses the same Ternwise brand on mobile", () => {
     render(
       <MemoryRouter initialEntries={["/"]}>
         <MobileAppHeader />
@@ -129,7 +135,8 @@ describe("local Digest sidebar", () => {
     );
 
     expect(screen.getByRole("button", { name: "Open navigation" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Digest" })).toHaveAttribute("href", "/");
-    expect(screen.queryByText("Memos logo")).not.toBeInTheDocument();
+    const brandLink = screen.getByRole("link", { name: "Ternwise" });
+    expect(brandLink).toHaveAttribute("href", "/");
+    expect(brandLink.querySelector("img")).toHaveAttribute("src", "/ternwise-logo.png");
   });
 });

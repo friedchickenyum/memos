@@ -1,7 +1,6 @@
 import i18n, { BackendModule, FallbackLng, FallbackLngObjList } from "i18next";
 import { orderBy } from "lodash-es";
 import { initReactI18next } from "react-i18next";
-import { findNearestMatchedLanguage } from "./utils/i18n";
 
 export const locales = orderBy([
   "ar",
@@ -55,11 +54,23 @@ const fallbacks = {
   zh: ["zh-Hans", "en"],
 } as FallbackLngObjList;
 
+// Keep locale resolution local to the i18n bootstrap. Importing it from
+// utils/i18n creates a cycle because that module also imports this initialized
+// i18n instance.
+const findNearestBootstrapLanguage = (language: string): string => {
+  if (locales.includes(language)) return language;
+  const configuredFallback = fallbacks[language]?.[0];
+  if (configuredFallback) return configuredFallback;
+  const shortCode = language.substring(0, 2);
+  if (locales.includes(shortCode)) return shortCode;
+  return locales.find((locale) => locale.substring(0, 2) === shortCode) ?? "en";
+};
+
 const LazyImportPlugin: BackendModule = {
   type: "backend",
   init: function () {},
   read: function (language, _, callback) {
-    const matchedLanguage = findNearestMatchedLanguage(language);
+    const matchedLanguage = findNearestBootstrapLanguage(language);
     import(`./locales/${matchedLanguage}.json`)
       .then((translationModule: Record<string, unknown>) => {
         callback(null, (translationModule.default as Record<string, unknown>) ?? translationModule);

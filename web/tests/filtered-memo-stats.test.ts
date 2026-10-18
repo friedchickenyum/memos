@@ -29,7 +29,9 @@ import { useAllUserStats, useUserStats } from "@/hooks/useUserQueries";
 const wrapper = ({ children }: { children: ReactNode }) => children as never;
 
 const ts = (year: number, month: number, day: number) => ({
-  seconds: BigInt(Math.floor(Date.UTC(year, month - 1, day) / 1000)),
+  // Statistics are grouped by the user's local calendar day, so construct
+  // local-midnight timestamps instead of UTC-midnight timestamps.
+  seconds: BigInt(Math.floor(new Date(year, month - 1, day).getTime() / 1000)),
   nanos: 0,
 });
 
